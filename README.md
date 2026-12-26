@@ -1,1 +1,8 @@
-# noi-va-dich
+# Nói và Dịch Anh-Việt
+
+Trang web để phiên dịch Anh-Việt, nghe dịch liên tục và trò chuyện với AI bằng giọng nói. Làm cho iPhone (Safari).
+
+- Cần khóa Gemini API của riêng bạn, tạo tại https://aistudio.google.com/apikey. Khóa không nằm trong kho này và chỉ được gửi tới Google.
+- Lời nói được gửi tới Google để dịch. Với khóa miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm.
+- Trang tĩnh, không cần bước dựng. `index.html` là toàn bộ phần mềm, `cap.js` xử lý âm thanh từ micro.
+- Phông Be Vietnam Pro dùng theo giấy phép SIL Open Font License 1.1 (`OFL.txt`).
