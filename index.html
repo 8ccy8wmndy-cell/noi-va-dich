@@ -73,6 +73,9 @@ body[data-mode=T] .forL,body[data-mode=L] .forT{display:none}
 .msg span{display:block;font-size:14px;color:var(--soft);font-weight:400}
 .msg.me{margin-left:auto;background:var(--vi-wash);border-radius:18px 18px 4px 18px;padding:10px 18px 12px;width:fit-content}
 .msg.ai{font-size:20px;line-height:1.5}
+.msg .srcs{margin-top:8px;line-height:1.6}
+.msg .srcs a{color:var(--en);display:inline-block;padding:4px 0;margin-right:14px}
+.msg iframe{display:block;width:100%;height:64px;border:0;margin-top:6px}
 
 .dock{position:relative}
 body:not([data-mode=C]) .dock{background:linear-gradient(90deg,var(--vi-wash) 50%,var(--en-wash) 50%)}
@@ -259,6 +262,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
   <label for="sLang">AI trả lời bằng</label>
   <select id="sLang"><option value="auto">Ngôn ngữ tôi vừa nói</option><option value="en">Luôn tiếng Anh</option><option value="vi">Luôn tiếng Việt</option></select>
   <label class="chk"><input type="checkbox" id="cFix"><span>Sửa lỗi tiếng Anh của tôi</span></label>
+  <label class="chk"><input type="checkbox" id="cWeb"><span>Tìm trên Google khi cần<br><span class="hint">Dùng cho tin tức, thời tiết, giá cả và điều AI chưa chắc. Nguồn hiện dưới câu trả lời. Google có giới hạn số lượt tìm miễn phí.</span></span></label>
   <label class="chk"><input type="checkbox" id="cGate"><span>Tắt micro khi AI đang nói<br><span class="hint">Bật khi AI tự ngắt lời mình qua loa ngoài. Khi bật, bạn không ngắt lời AI bằng giọng nói được.</span></span></label>
   <h3>Thuật ngữ khi phiên dịch</h3>
   <label for="iTerms">Mỗi dòng một cặp, dạng: tiếng Việt = English</label>
@@ -277,9 +281,9 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.1';
+const VER='1.2';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
-const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,terms:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
+const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,web:true,terms:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 let apiKey=store.get('key')||'';
 
 /* ---------- nhật ký kỹ thuật (không chứa khóa, không chứa lời nói) ---------- */
@@ -414,6 +418,7 @@ class Live{
     if(c.inputTranscription&&c.inputTranscription.text){note(this.name,'in',c.inputTranscription.text.length);this.on.inText(c.inputTranscription.text)}
     for(const p of c.modelTurn&&c.modelTurn.parts||[])if(p.inlineData&&p.inlineData.data){note(this.name,'audio',p.inlineData.data.length);this.on.audio(unb64(p.inlineData.data))}
     if(c.outputTranscription&&c.outputTranscription.text){note(this.name,'out',c.outputTranscription.text.length);this.on.outText(c.outputTranscription.text)}
+    if(c.groundingMetadata&&this.on.ground){const g=c.groundingMetadata;note(this.name,'search',(g.webSearchQueries||[]).length,(g.groundingChunks||[]).length);this.on.ground(g)}
     if(c.turnComplete){note(this.name,'turnComplete');this.on.turn&&this.on.turn()}
   }
   send(o){const s=JSON.stringify(o);if(this.dead)return;if(this.ready&&this.ws.readyState===1)this.ws.send(s);else if(this.q.length<6000)this.q.push(s)}
@@ -577,32 +582,48 @@ $('cRead').onchange=()=>{readAloud=$('cRead').checked;if(!readAloud)speaker.stop
 $('sSrc').onchange=()=>{if(L.on)lStop()};
 
 /* ---------- trò chuyện ---------- */
-const C={on:false,voice:false,s:null,handle:null,me:null,ai:null,meAt:0,all:[],act:0,tries:0,timer:0,gen:0,pending:[]};
+const C={on:false,voice:false,s:null,handle:null,me:null,ai:null,meAt:0,all:[],act:0,tries:0,timer:0,gen:0,pending:[],found:null,noWeb:false};
+const webOn=()=>cfg.web&&!C.noWeb;
 function cPrompt(){
+  const now=new Date(),when=`It is now ${now.toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}, time zone ${Intl.DateTimeFormat().resolvedOptions().timeZone}.`;
+  const web=webOn()?' You can use Google Search. Search before answering whenever the answer may have changed or can be checked: news, weather, prices, sports results, schedules, people in office, products, or any fact you are not sure of. Do not search for small talk. Base the answer on what you found, name the source briefly, and never read web addresses aloud. If the search finds nothing useful, say so.':'';
   const L={auto:'Always answer in the language the user just spoke: Vietnamese or English.',en:'RESPOND IN ENGLISH. YOU MUST RESPOND UNMISTAKABLY IN ENGLISH, even if the user speaks Vietnamese.',vi:'RESPOND IN VIETNAMESE. YOU MUST RESPOND UNMISTAKABLY IN VIETNAMESE, even if the user speaks English.'}[cfg.lang];
-  return `You are a friendly voice conversation partner for a Vietnamese speaker. ${L} Speak in short, natural sentences, usually one to three, and leave room for the user to reply. If you did not hear clearly, ask again instead of guessing. If you are not sure of a fact, say so.`+(cfg.fix?' When the user makes a clear mistake in English, first give the corrected sentence briefly, then continue the conversation.':'');
+  return `You are a friendly voice conversation partner for a Vietnamese speaker. ${L} Speak in short, natural sentences, usually one to three, and leave room for the user to reply. If you did not hear clearly, ask again instead of guessing. If you are not sure of a fact, say so. ${when}${web}`+(cfg.fix?' When the user makes a clear mistake in English, first give the corrected sentence briefly, then continue the conversation.':'');
 }
 function cBubble(who,before){const p=el('p','msg '+who);p.append(el('span','',who==='me'?'Bạn':'AI'));const t=document.createTextNode('');p.append(t);const m={who,text:'',t,p};
   const log=$('logC'),e=log.querySelector('.empty');if(e)e.remove();
   if(before){log.insertBefore(p,before.p);C.all.splice(C.all.indexOf(before),0,m)}else{log.append(p);C.all.push(m)}return m}
 function cAdd(m,t){m.text+=t;m.t.data=m.text.trimStart()}
 function cEnd(){C.me=null;C.ai=null}
+// Nguồn có thể đến trước, trong hoặc sau câu trả lời: gắn vào câu trả lời đúng lượt.
+function cGround(g){const last=C.all.at(-1),m=C.ai||(last&&last.who==='ai'&&!C.me?last:null);if(!m){(C.found=C.found||[]).push(g);return}keepEnd($('logC'),()=>cSources(m,g))}
+function cSources(m,g){
+  m.src=m.src||[];
+  for(const x of g.groundingChunks||[]){const w=x.web;if(!w||!/^https:\/\//.test(w.uri||'')||m.src.length>=5||m.src.some(s=>s.uri===w.uri||s.title===w.title))continue;m.src.push({uri:w.uri,title:w.title||'Trang web'});
+    if(!m.box){m.box=el('span','srcs','Nguồn: ');m.p.append(m.box)}
+    const a=el('a','',w.title||'Trang web');a.href=w.uri;a.target='_blank';a.rel='noopener noreferrer';m.box.append(a)}
+  // Google yêu cầu hiện gợi ý tìm kiếm của họ. Đặt trong khung cách ly, không cho chạy mã.
+  const html=g.searchEntryPoint&&g.searchEntryPoint.renderedContent;
+  if(html){if(m.frame)m.frame.remove();const f=m.frame=el('iframe');f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');f.title='Gợi ý tìm kiếm của Google';f.srcdoc='<base target="_blank">'+html;m.p.append(f)}
+}
 function cConnect(){
   const my=++C.gen,ok=f=>(...a)=>{if(my===C.gen)f(...a)};
-  const extra=Object.assign(sys(cPrompt()),{contextWindowCompression:{slidingWindow:{}},sessionResumption:C.handle?{handle:C.handle}:{}});
+  const extra=Object.assign(sys(cPrompt()),{contextWindowCompression:{slidingWindow:{}},sessionResumption:C.handle?{handle:C.handle}:{}},webOn()?{tools:[{googleSearch:{}}]}:{});
   C.s=new Live('C',n=>setup(cfg.model,{},extra,n),{
     ready:ok(()=>{for(const t of C.pending.splice(0))C.s.send({realtimeInput:{text:t}});cStatus()}),
     handle:ok(h=>{C.handle=h}),
     inText:ok(t=>{C.act=performance.now();keepEnd($('logC'),()=>{
       if(C.me&&C.ai&&C.act-C.meAt>2000)cEnd(); // nói tiếp sau khi AI đã trả lời: lượt mới
       if(!C.me)C.me=cBubble('me',C.ai);C.meAt=C.act;cAdd(C.me,t)})}),
-    outText:ok(t=>{C.tries=0;C.act=performance.now();keepEnd($('logC'),()=>{if(!C.ai)C.ai=cBubble('ai');cAdd(C.ai,t)})}),
+    outText:ok(t=>{C.tries=0;C.act=performance.now();keepEnd($('logC'),()=>{if(!C.ai)C.ai=cBubble('ai');cAdd(C.ai,t);if(C.found){for(const g of C.found)cSources(C.ai,g);C.found=null}})}),
     audio:ok(a=>{C.tries=0;C.act=performance.now();speaker.play(a);cStatus()}),
-    interrupted:ok(()=>{speaker.stop();cEnd()}),
+    ground:ok(cGround),
+    interrupted:ok(()=>{speaker.stop();C.found=null;cEnd()}),
     turn:ok(cEnd),
     goAway:ok(()=>{C.s.close();cConnect()}),
     closed:ok((c,r,was)=>{
       if(!C.on)return;
+      if(!was&&webOn()&&/tool|search|grounding/i.test(r)){C.noWeb=true;C.handle=null;cConnect();notice('Khóa này chưa dùng được phần tìm trên Google, nên AI trả lời theo kiến thức sẵn có.');return}
       if(!was&&C.handle&&c!==1006&&r!=='timeout'){C.handle=null;cConnect();return} // mã nối lại đã hết hạn
       const fatal=(!was&&c!==1006&&r!=='timeout')||/api key|quota|exhausted|billing/i.test(r);
       if(fatal||C.tries>=3||!navigator.onLine){cStop();notice(explain(c,r));return}
@@ -653,16 +674,16 @@ async function download(name,text){
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
 const emptyT=$('logT').firstElementChild,emptyC=$('logC').firstElementChild;
 $('bSave').onclick=()=>{
-  const x=mode!=='C'?T.all.map(u=>`[${u.from==='vi'?'Việt → Anh':'Anh → Việt'}]\r\n${u.src.trim()}\r\n→ ${u.dst.trim()}`):C.all.map(m=>(m.who==='me'?'Bạn: ':'AI: ')+m.text.trim());
+  const x=mode!=='C'?T.all.map(u=>`[${u.from==='vi'?'Việt → Anh':'Anh → Việt'}]\r\n${u.src.trim()}\r\n→ ${u.dst.trim()}`):C.all.map(m=>(m.who==='me'?'Bạn: ':'AI: ')+m.text.trim()+(m.src&&m.src.length?'\r\nNguồn: '+m.src.map(s=>s.title+' '+s.uri).join(' ; '):''));
   if(!x.length){notice('Chưa có nội dung để lưu.');return}
   download((mode!=='C'?'phien-dich-':'tro-chuyen-')+stamp()+'.txt',x.join('\r\n\r\n'))};
 $('bClear').onclick=()=>{
   if(mode!=='C'){if(T.st!=='idle')return;T.all=[];L.u=null;$('nVi').textContent=$('nEn').textContent='';$('logT').replaceChildren(emptyT)}else{cStop();C.handle=null;C.all=[];cEnd();$('logC').replaceChildren(emptyC)}};
 let opened='',saved=false;
-function openSettings(){tQuit();lStop();cStop();mic.source='mic';mic.rest();opened=apiKey;$('iKey').value=apiKey;$('cKeep').checked=!!store.get('key');$('sVoice').value=cfg.voice;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('cFix').checked=cfg.fix;$('cGate').checked=cfg.gate;$('cLoud').checked=cfg.loud;$('iTerms').value=cfg.terms;$('testOut').textContent='';if(!$('dlg').open)$('dlg').showModal()}
+function openSettings(){tQuit();lStop();cStop();mic.source='mic';mic.rest();opened=apiKey;$('iKey').value=apiKey;$('cKeep').checked=!!store.get('key');$('sVoice').value=cfg.voice;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('cFix').checked=cfg.fix;$('cGate').checked=cfg.gate;$('cWeb').checked=cfg.web;$('cLoud').checked=cfg.loud;$('iTerms').value=cfg.terms;$('testOut').textContent='';if(!$('dlg').open)$('dlg').showModal()}
 function saveSettings(){saved=true;apiKey=$('iKey').value.trim();store.set('key',$('cKeep').checked&&apiKey?apiKey:null);
-  Object.assign(cfg,{voice:$('sVoice').value,model:$('sModel').value,lang:$('sLang').value,fix:$('cFix').checked,gate:$('cGate').checked,loud:$('cLoud').checked,terms:$('iTerms').value});
-  store.set('cfg',JSON.stringify(cfg));C.handle=null}
+  Object.assign(cfg,{voice:$('sVoice').value,model:$('sModel').value,lang:$('sLang').value,fix:$('cFix').checked,gate:$('cGate').checked,web:$('cWeb').checked,loud:$('cLoud').checked,terms:$('iTerms').value});
+  store.set('cfg',JSON.stringify(cfg));C.handle=null;C.noWeb=false}
 $('bSet').onclick=openSettings;
 $('bOk').onclick=()=>{saveSettings();$('dlg').close()};
 $('bCancel').onclick=()=>$('dlg').close();
