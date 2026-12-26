@@ -286,7 +286,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.4';
+const VER='1.5';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,look:'free',terms:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
@@ -335,7 +335,7 @@ const wave={ // sóng âm vẽ ngay trong nút đang dùng
 };
 const mic={
   source:'mic',
-  nodes:null,stream:null,onChunk:null,opening:null,gen:0,want:false,off:0,watch:0,
+  nodes:null,stream:null,onChunk:null,opening:null,gen:0,want:false,off:0,watch:0,raw:false,
   track(){return this.stream&&this.stream.getAudioTracks()[0]},
   open(){
     clearTimeout(this.off);const t=this.track();if(APP&&t&&t.readyState!=='live')this.close();
@@ -360,23 +360,27 @@ const mic={
   wire(stream){
     const ctx=audio.get();
     const n=new AudioWorkletNode(ctx,'cap',{numberOfOutputs:0});
-    n.port.onmessage=e=>{if(e.data.rms>0)this.heard=true;if(this.onChunk)wave.push(e.data.rms);if(this.onChunk)this.onChunk(e.data.pcm,e.data.rms)};
+    n.port.onmessage=e=>{if(e.data.rms>1e-5)this.heard=true;if(this.onChunk)wave.push(e.data.rms);if(this.onChunk)this.onChunk(e.data.pcm,e.data.rms)};
     const src=ctx.createMediaStreamSource(stream);src.connect(n);note('rate',ctx.sampleRate,ctx.state);return this.nodes=[src,n];
   },
+  failed:'',code(step){const t=this.track(),c=audio.get();return VER+'-'+step+'-'+c.state.slice(0,4)+'-'+Math.round(c.sampleRate/1000)+(t?'-'+t.readyState+(t.muted?'-muted':'')+(t.enabled?'':'-off'):'-none')},
   // Có lúc iPhone báo micro đã mở nhưng chỉ đưa về im lặng: dựng lại đường âm thanh, rồi mới xin lại micro.
   guard(step){
     clearTimeout(this.watch);this.heard=false;const g=this.gen;
     this.watch=setTimeout(async()=>{
       if(g!==this.gen||!this.want||this.heard||!this.stream)return;
-      note('mic silent',step,audio.get().state,this.track().muted?'muted':'');
-      if(step>1)return;
+      const code=this.code(step);note('mic silent',code);
+      if(step>2){this.failed=code;const m='iPhone đã mở micro nhưng không đưa tiếng về (mã '+code+'). Hãy vuốt tắt hẳn ứng dụng rồi mở lại. Nếu vẫn vậy, hãy chụp dòng này gửi người làm phần mềm và tạm mở trang bằng Chrome hoặc Safari.';
+        if(C.voice){cStop();notice(m)}else if(L.on){lStop();notice(m)}else if(T.st==='rec'&&T.turn){T.s[T.turn.from].close();tFinish(T.turn,m)}
+        this.close();return}
       try{
-        if(step===1){const o=this.track();o.onended=null;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(g!==this.gen){s.getTracks().forEach(t=>t.stop());return}
+        // lần 1 dựng lại đường âm thanh, lần 2 xin lại micro, lần 3 xin micro không qua bộ lọc tiếng vọng
+        if(step>=1){const o=this.track();o.onended=null;if(step===2){o.stop();this.raw=true}const s=await navigator.mediaDevices.getUserMedia({audio:step===2?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:true});if(g!==this.gen){s.getTracks().forEach(t=>t.stop());return}
           o.stop();this.stream=s;const t=this.track();t.enabled=this.want;t.onended=()=>{note('mic ended');this.close();onMicLost()}}
         for(const x of this.nodes)x.disconnect();
         await audio.renew();await audio.worklet();if(g!==this.gen)return;
         this.wire(this.stream);if(this.want)this.guard(step+1);
-      }catch(e){note('mic heal',e.name)}
+      }catch(e){note('mic heal',e.name);if(g===this.gen){const m=micError(e)+' (mã '+VER+'-'+step+'-'+e.name+')';if(C.voice)cStop();else if(L.on)lStop();else if(T.st==='rec'&&T.turn)tFinish(T.turn);this.close();notice(m)}}
     },1200);
   },
   rest(){ // hết lượt: trong trình duyệt thì đóng hẳn, ở màn hình chính thì chỉ tắt tiếng, 2 phút sau mới đóng
@@ -384,7 +388,7 @@ const mic={
     this.want=false;this.onChunk=null;wave.clear();clearTimeout(this.watch);const t=this.track();if(t)t.enabled=false;
     clearTimeout(this.off);this.off=setTimeout(()=>this.close(),120000);
   },
-  close(){this.gen++;this.want=false;clearTimeout(this.watch);clearTimeout(this.off);if(this.stream)this.stream.getTracks().forEach(t=>{t.onended=null;t.stop()});if(this.nodes)for(const x of this.nodes)x.disconnect();if(this.stream)session('playback');this.nodes=this.stream=this.opening=this.onChunk=null;wave.clear()}
+  close(){this.gen++;this.want=false;clearTimeout(this.watch);clearTimeout(this.off);if(this.stream)this.stream.getTracks().forEach(t=>{t.onended=null;t.stop()});if(this.nodes)for(const x of this.nodes)x.disconnect();if(this.stream&&!APP)session('playback');this.raw=false;this.nodes=this.stream=this.opening=this.onChunk=null;wave.clear()}
 };
 const micError=e=>boxed?PREVIEW:e.name==='NoTabAudio'?'Chưa có âm thanh. Hãy chọn một thẻ trình duyệt và bật “Chia sẻ cả âm thanh của thẻ” trong hộp chọn.':mic.source==='tab'?'Chưa chọn thẻ nào để nghe. Hãy nhấn lại và chọn thẻ đang phát.':({NotAllowedError:APP?'iPhone chưa cho phép dùng micro. Hãy vuốt tắt hẳn ứng dụng này, mở lại từ màn hình chính, nhấn nút và chọn Cho phép.':'iPhone chưa cho phép dùng micro. Hãy tải lại trang và chọn Cho phép. Nếu không thấy câu hỏi, mở Cài đặt của iPhone, vào Safari, mục Micro, rồi chọn Hỏi hoặc Cho phép.',NotFoundError:'Không tìm thấy micro. Hãy cắm micro hoặc tai nghe có micro rồi thử lại.',NotReadableError:'Ứng dụng khác đang dùng micro. Hãy kết thúc cuộc gọi hoặc ghi âm rồi thử lại.',NoMedia:'Không dùng được micro ở đây. Hãy mở địa chỉ này bằng Safari, không mở trong Zalo, Facebook hoặc ứng dụng khác.'}[e.name]||'Không mở được micro: '+e.message);
 const speaker={
@@ -684,7 +688,7 @@ async function cStart(voice){
     C.voice=true;$('bChat').classList.add('on');$('lChat').textContent='Dừng';cStatus();
     try{await mic.open()}catch(e){if(e.name!=='Cancelled'){cStop();notice(micError(e))}return false}
     if(!C.voice)return false;
-    mic.onChunk=pcm=>{if(C.s&&!C.s.dead)C.s.audio(cfg.gate&&speaker.busy?SILENCE:b64(pcm))};
+    mic.onChunk=pcm=>{if(C.s&&!C.s.dead)C.s.audio((cfg.gate||mic.raw)&&speaker.busy?SILENCE:b64(pcm))};
   }
   return true;
 }
@@ -750,7 +754,7 @@ $('bTest').onclick=async()=>{
   line.push('Phiên dịch: '+(a||'kết nối được.'),'Trò chuyện: '+(b||'kết nối được.'));
   if($('sLook').value==='free'){const old=tavKey;tavKey=$('iTav').value.trim();const p=lookUp('Hà Nội','any',AbortSignal.timeout(12000)).then(x=>x.length?'hoạt động.':'không có kết quả.',lookErr);tavKey=old;const w=await p;if(stale())return;line.push('Tra cứu trên mạng: '+w)}
   show('Hãy nói vài từ vào micro…');
-  let m;try{await mic.open();if(stale())return;let pk=0;mic.onChunk=(_,r)=>{pk=Math.max(pk,r)};await new Promise(r=>setTimeout(r,3000));if(stale())return;m=pk>.01?'Micro: hoạt động tốt.':pk>.0015?'Micro: tiếng rất nhỏ, hãy nói gần hơn.':'Micro: không có tiếng.'}catch(e){if(stale())return;m='Micro: '+micError(e)}
+  let m;try{await mic.open();if(stale())return;let pk=0;mic.onChunk=(_,r)=>{pk=Math.max(pk,r)};mic.failed='';for(let i=0;i<(APP?16:6);i++){await new Promise(r=>setTimeout(r,500));if(stale())return;if(i>=5&&pk>.0015||mic.failed)break}const cd=mic.failed||(APP?mic.code('t'):'');m=pk>.01?'Micro: hoạt động tốt.':pk>.0015?'Micro: tiếng rất nhỏ, hãy nói gần hơn.':'Micro: không có tiếng.';if(cd&&pk<=.01)m+=' Mã: '+cd}catch(e){if(stale())return;m='Micro: '+micError(e)}
   mic.rest();$('bTest').disabled=false;show(m)};
 addEventListener('pagehide',()=>{tQuit();lStop();cStop()});
 if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||IOS)$('lSrc').hidden=true;
