@@ -300,7 +300,6 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
   <h3>Trò chuyện</h3>
   <label for="sLang">AI trả lời bằng</label>
   <select id="sLang"><option value="auto">Ngôn ngữ tôi vừa nói</option><option value="en">Luôn tiếng Anh</option><option value="vi">Luôn tiếng Việt</option></select>
-  <label class="chk"><input type="checkbox" id="cOpen"><span>Luôn mở micro<br><span class="hint">Vào Trò chuyện là nghe ngay và không tự dừng, đến khi bạn nhấn “Dừng”. Âm thanh được gửi tới Google suốt thời gian đó, tốn khoảng 150 MB mỗi giờ và tốn pin. Rời ứng dụng hoặc khóa màn hình thì iPhone tắt micro; quay lại, hãy chạm màn hình để nghe tiếp.</span></span></label>
   <label class="chk"><input type="checkbox" id="cHear"><span>Chỉ trả lời khi tôi nói với AI<br><span class="hint">AI tự đoán câu nào dành cho nó và im lặng với câu còn lại, nên đôi khi có thể nhầm. Tiếng nói xung quanh không ngắt lời AI; muốn AI ngừng nói, nhấn “Ngắt lời AI”. Micro vẫn mở và âm thanh vẫn được gửi tới Google.</span></span></label>
   <label class="chk"><input type="checkbox" id="cFix"><span>Sửa lỗi tiếng Anh của tôi</span></label>
   <label for="sLook">Tra cứu trên mạng</label>
@@ -354,9 +353,9 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='2.2';
+const VER='2.1';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
-const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,open:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
+const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
 let apiKey=store.get('key')||'',tavKey=store.get('tav')||'';
 
@@ -389,8 +388,6 @@ const audio={ // iPhone dễ mất tiếng khi trang mở nhiều AudioContext, 
   ctx:null,mod:null,
   get(){if(!this.ctx||this.ctx.state==='closed'){this.ctx=new AudioContext();this.mod=null}return this.ctx},
   wake(){const c=this.get();return c.state==='running'?Promise.resolve():Promise.race([c.resume().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])}, // iPhone còn có trạng thái 'interrupted' sau cuộc gọi
-  // Bỏ hẳn đường âm thanh, để lần chạm sau tạo cái mới.
-  drop(){speaker.stop();const c=this.ctx;this.ctx=this.mod=null;if(c)c.close().catch(()=>{});session('auto')},
   renew(){speaker.stop();const c=this.ctx;this.ctx=this.mod=null;if(c)c.close().catch(()=>{});return this.wake()},
   worklet(){return this.mod||(this.mod=this.get().audioWorklet.addModule('cap.js').catch(e=>{this.mod=null;throw e}))}
 };
@@ -440,9 +437,9 @@ const mic={
     this.watch=setTimeout(async()=>{
       if(g!==this.gen||!this.want||this.heard||!this.stream)return;
       const code=this.code(step);note('mic silent',code);
-      if(step>2){this.failed=code;const m='iPhone đã mở micro nhưng không đưa tiếng về (mã '+code+'). Hãy nhấn lại nút để thử lần nữa. Nếu vẫn vậy, hãy vuốt tắt hẳn ứng dụng rồi mở lại, hoặc tạm mở trang bằng Safari.';
+      if(step>2){this.failed=code;const m='iPhone đã mở micro nhưng không đưa tiếng về (mã '+code+'). Hãy vuốt tắt hẳn ứng dụng rồi mở lại. Nếu vẫn vậy, hãy chụp dòng này gửi người làm phần mềm và tạm mở trang bằng Chrome hoặc Safari.';
         if(C.voice){cStop();notice(m)}else if(L.on){lStop();notice(m)}else if(T.st==='rec'&&T.turn){T.s[T.turn.from].close();tFinish(T.turn,m)}
-        this.close();audio.drop();return}
+        this.close();return}
       try{
         // lần 1 dựng lại đường âm thanh, lần 2 xin lại micro, lần 3 xin micro không qua bộ lọc tiếng vọng
         if(step>=1){const o=this.track();o.onended=null;if(step===2){o.stop();this.raw=true}const s=await navigator.mediaDevices.getUserMedia({audio:step===2?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:true});if(g!==this.gen){s.getTracks().forEach(t=>t.stop());return}
@@ -1359,7 +1356,7 @@ function cConnect(){
         notice('Google không cho khóa này dùng phần tìm kiếm (thường gặp với khóa miễn phí), nên phần mềm đã chuyển sang tra cứu bằng Tavily.'+(redo?'':' Hãy nói lại câu vừa rồi.'));return}
       if(!was&&C.handle&&c!==1006&&r!=='timeout'){C.handle=null;cConnect();return} // mã nối lại đã hết hạn
       const fatal=(!was&&c!==1006&&r!=='timeout')||/api key|quota|exhausted|billing/i.test(r);
-      if(fatal||C.tries>=3||!navigator.onLine){if(fatal)C.auto=false;cStop();notice(explain(c,r));return}
+      if(fatal||C.tries>=3||!navigator.onLine){cStop();notice(explain(c,r));return}
       C.tries++;status('Mất kết nối, đang nối lại…');setTimeout(ok(()=>{if(C.on)cConnect()}),600*C.tries);
     })
   });
@@ -1368,7 +1365,7 @@ function cStatus(){$('bHush').hidden=!(cfg.hear&&C.on&&speaker.busy);if(!C.on||m
 async function cStart(voice){
   if(!apiKey){openSettings();return false}
   notice('');speaker.ready();
-  if(!C.on){C.on=true;C.tries=0;C.act=performance.now();cEnd();cConnect();C.timer=setInterval(()=>{cStatus();cSkip();if(!(cfg.open&&C.voice)&&performance.now()-C.act>(cfg.hear?3:1)*CHAT_IDLE){cStop();notice((cfg.hear?'Đã tự dừng vì 15 phút không có câu nào dành cho AI.':'Đã tự dừng vì 5 phút không có ai nói.')+' Nhấn “Bắt đầu nói” để tiếp tục.')}},300)}
+  if(!C.on){C.on=true;C.tries=0;C.act=performance.now();cEnd();cConnect();C.timer=setInterval(()=>{cStatus();cSkip();if(performance.now()-C.act>(cfg.hear?3:1)*CHAT_IDLE){cStop();notice((cfg.hear?'Đã tự dừng vì 15 phút không có câu nào dành cho AI.':'Đã tự dừng vì 5 phút không có ai nói.')+' Nhấn “Bắt đầu nói” để tiếp tục.')}},300)}
   if(voice&&!C.voice){
     C.voice=true;$('bChat').classList.add('on');$('lChat').textContent='Dừng';cStatus();
     try{await mic.open()}catch(e){if(e.name!=='Cancelled'){cStop();notice(micError(e))}return false}
@@ -1379,13 +1376,7 @@ async function cStart(voice){
 }
 function cStop(){for(const a of looking.values()){a.cancelled=true;a.abort()}C.gen++;C.pending=[];C.on=C.voice=false;clearInterval(C.timer);if(C.s)C.s.close();C.s=null;mic.rest();speaker.stop();C.talking=C.hush=false;C.want=null;$('bHush').hidden=true;cEnd();$('bChat').classList.remove('on');$('lChat').textContent='Bắt đầu nói';if(mode==='C')status('')}
 $('bHush').onclick=()=>{cHush();cStatus()};hearTip();
-// Micro mở lại ở lần chạm kế tiếp, trừ khi người dùng đã nhấn Dừng. Mở ngay trong lúc chạm thì iPhone mới cho phép.
-C.auto=true;
-const TAP='Chạm vào màn hình để nghe tiếp.';
-const cReady=()=>cfg.open&&C.auto&&mode==='C'&&!C.voice&&!!apiKey&&!$('dlg').open&&!$('dBook').open;
-const cAuto=()=>{if(cReady()&&!document.hidden)cStart(true)};
-document.addEventListener('click',e=>{if(!e.target.closest('button,a,input,textarea,select,label,dialog,iframe'))cAuto()});
-$('bChat').onclick=()=>{if(C.voice){C.auto=false;cStop()}else{C.auto=true;cStart(true)}};
+$('bChat').onclick=()=>C.voice?cStop():cStart(true);
 $('fText').onsubmit=async e=>{e.preventDefault();const t=$('iText').value.trim();if(!t||!await cStart(false))return;$('iText').value='';cHush();cEnd();keepEnd($('logC'),()=>cAdd(cBubble('me'),t));C.typed=t;C.act=performance.now();if(C.s&&C.s.ready&&!C.s.dead)C.s.send({realtimeInput:{text:t}});else C.pending.push(t)};
 
 /* ---------- điều khiển chung ---------- */
@@ -1398,8 +1389,8 @@ async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await naviga
 setInterval(()=>awake((L.on||C.on)&&!document.hidden),2000);
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;const m='Đã dừng vì bạn chuyển sang ứng dụng khác hoặc khóa màn hình. iPhone không cho trang web nghe khi chạy ẩn.';
-  if(L.on){lStop();notice(m)}else if(C.on){const x=C.left;cStop();notice(x&&performance.now()-x.at<60000?'Đã tạm dừng để mở '+x.name+'. '+(cReady()?TAP:'Muốn nói tiếp, hãy nhấn “Bắt đầu nói”.'):cReady()?'iPhone đã tắt micro vì bạn rời ứng dụng hoặc khóa màn hình. '+TAP:m);C.left=null}else if(T.st==='rec'){T.s[T.turn.from].close();tFinish(T.turn,m)}
-  mic.close();if(APP)audio.drop()});
+  if(L.on){lStop();notice(m)}else if(C.on){const x=C.left;cStop();notice(x&&performance.now()-x.at<60000?'Đã tạm dừng để mở '+x.name+'. Muốn nói tiếp, hãy nhấn “Bắt đầu nói”.':m);C.left=null}else if(T.st==='rec'){T.s[T.turn.from].close();tFinish(T.turn,m)}
+  mic.close()});
 function paintMode(){
   paintFace();
   document.body.dataset.mode=mode;
@@ -1407,7 +1398,7 @@ function paintMode(){
   $('logT').hidden=$('dockT').hidden=mode==='C';$('logC').hidden=$('dockC').hidden=mode!=='C';$('optL').hidden=mode!=='L';
   const X=mode==='L'?L_TXT:T_TXT;for(const f in DIR){const b=$(DIR[f].btn);b.querySelector('b').textContent=X[f][0];b.querySelector('small').textContent=X[f][1];b.lang=f==='en'&&mode==='T'?'en':'vi'}
   tButtons()}
-const TABS=['T','L','C'];for(const k of TABS){$('t'+k).onclick=()=>{setMode(k);cAuto()};$('t'+k).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){const n=TABS[(TABS.indexOf(k)+d)%3];setMode(n);$('t'+n).focus()}}}
+const TABS=['T','L','C'];for(const k of TABS){$('t'+k).onclick=()=>setMode(k);$('t'+k).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){const n=TABS[(TABS.indexOf(k)+d)%3];setMode(n);$('t'+n).focus()}}}
 async function download(name,text){
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File(['\ufeff'+text],name,{type:'text/plain'});if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -1418,18 +1409,18 @@ $('bSave').onclick=()=>{
   if(!x.length){notice('Chưa có nội dung để lưu.');return}
   download((mode!=='C'?'phien-dich-':'tro-chuyen-')+stamp()+'.txt',x.join('\r\n\r\n'))};
 $('bClear').onclick=()=>{
-  if(mode!=='C'){if(T.st!=='idle')return;T.all=[];L.u=null;$('nVi').textContent=$('nEn').textContent='';$('logT').replaceChildren(emptyT)}else{cStop();C.handle=null;C.all=[];cEnd();$('logC').replaceChildren(emptyC);cAuto()}};
+  if(mode!=='C'){if(T.st!=='idle')return;T.all=[];L.u=null;$('nVi').textContent=$('nEn').textContent='';$('logT').replaceChildren(emptyT)}else{cStop();C.handle=null;C.all=[];cEnd();$('logC').replaceChildren(emptyC)}};
 let opened='',saved=false;
-function openSettings(){tQuit();lStop();cStop();mic.source='mic';mic.rest();opened=apiKey;$('iKey').value=apiKey;$('cKeep').checked=!!store.get('key');$('sVoice').value=cfg.voice;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('cFix').checked=cfg.fix;$('cHear').checked=cfg.hear;$('cOpen').checked=cfg.open;$('cGate').checked=cfg.gate;$('sLook').value=cfg.look;$('iTav').value=tavKey;$('tavBox').hidden=cfg.look!=='free';$('cLoud').checked=cfg.loud;$('sMsg').value=cfg.msg;$('iApps').value=cfg.apps;paintBook();$('iTerms').value=cfg.terms;$('testOut').textContent='';if(!$('dlg').open)$('dlg').showModal()}
+function openSettings(){tQuit();lStop();cStop();mic.source='mic';mic.rest();opened=apiKey;$('iKey').value=apiKey;$('cKeep').checked=!!store.get('key');$('sVoice').value=cfg.voice;$('sModel').value=cfg.model;$('sLang').value=cfg.lang;$('cFix').checked=cfg.fix;$('cHear').checked=cfg.hear;$('cGate').checked=cfg.gate;$('sLook').value=cfg.look;$('iTav').value=tavKey;$('tavBox').hidden=cfg.look!=='free';$('cLoud').checked=cfg.loud;$('sMsg').value=cfg.msg;$('iApps').value=cfg.apps;paintBook();$('iTerms').value=cfg.terms;$('testOut').textContent='';if(!$('dlg').open)$('dlg').showModal()}
 function saveSettings(){saved=true;if($('iKey').value.trim()!==opened||($('sLook').value==='google'&&cfg.look!=='google'))setNoWeb(false);tavKey=$('iTav').value.trim();store.set('tav',$('cKeep').checked&&tavKey?tavKey:null);apiKey=$('iKey').value.trim();store.set('key',$('cKeep').checked&&apiKey?apiKey:null);
-  Object.assign(cfg,{voice:$('sVoice').value,model:$('sModel').value,lang:$('sLang').value,fix:$('cFix').checked,hear:$('cHear').checked,open:$('cOpen').checked,gate:$('cGate').checked,look:$('sLook').value,loud:$('cLoud').checked,terms:$('iTerms').value,msg:$('sMsg').value,apps:$('iApps').value});
+  Object.assign(cfg,{voice:$('sVoice').value,model:$('sModel').value,lang:$('sLang').value,fix:$('cFix').checked,hear:$('cHear').checked,gate:$('cGate').checked,look:$('sLook').value,loud:$('cLoud').checked,terms:$('iTerms').value,msg:$('sMsg').value,apps:$('iApps').value});
   store.set('cfg',JSON.stringify(cfg));C.handle=null;hearTip()}
 $('bSet').onclick=openSettings;
 $('sLook').onchange=()=>{$('tavBox').hidden=$('sLook').value!=='free'};
-$('bOk').onclick=()=>{if(mode==='C')audio.wake();saveSettings();$('dlg').close()};
-$('bCancel').onclick=()=>{if(mode==='C')audio.wake();$('dlg').close()};
+$('bOk').onclick=()=>{saveSettings();$('dlg').close()};
+$('bCancel').onclick=()=>$('dlg').close();
 $('iKey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('bOk').click()}};
-$('dlg').addEventListener('close',()=>{if($('bTest').disabled){testNo++;$('bTest').disabled=false;if(!saved)apiKey=opened}saved=false;mic.rest();cAuto()});
+$('dlg').addEventListener('close',()=>{if($('bTest').disabled){testNo++;$('bTest').disabled=false;if(!saved)apiKey=opened}saved=false;mic.rest()});
 $('bForget').onclick=()=>{apiKey=opened=tavKey='';$('iKey').value=$('iTav').value='';store.set('tav',null);$('cKeep').checked=false;store.set('key',null);$('testOut').textContent='Đã xóa khóa khỏi máy này.'};
 $('bDiag').onclick=()=>download('nhat-ky-'+stamp()+'.txt',navigator.userAgent+'\r\n'+diag.join('\r\n'));
 const probe=(name,build)=>new Promise(res=>{const s=new Live(name,build,{inText(){},outText(){},audio(){},ready(){s.close();res('')},closed:(c,r)=>res(explain(c,r))})});
