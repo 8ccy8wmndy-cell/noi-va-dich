@@ -6,5 +6,6 @@ Trang web để phiên dịch Anh-Việt, nghe dịch liên tục và trò chuy�
 - Lời nói được gửi tới Google để dịch. Với khóa miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm.
 - Khi trò chuyện cần tra cứu, câu cần tra được gửi tới Tavily (hoặc Google nếu chọn trong Cài đặt). Có thể tắt.
 - Trong Trò chuyện, AI vẽ được hình học phẳng. AI chỉ nêu cách dựng, còn vị trí các điểm và số đo do trang tự tính trên máy.
+- Trong Trò chuyện, AI soạn sẵn tin nhắn, cuộc gọi, email, chỉ đường hoặc nút mở ứng dụng khác trên iPhone. Người dùng tự nhấn nút. Sổ liên lạc chỉ lưu trên máy, không gửi đi.
 - Trang tĩnh, không cần bước dựng. `index.html` là toàn bộ phần mềm, `cap.js` xử lý âm thanh từ micro.
 - Phông Be Vietnam Pro dùng theo giấy phép SIL Open Font License 1.1 (`OFL.txt`).
