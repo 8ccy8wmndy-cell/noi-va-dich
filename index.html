@@ -118,6 +118,10 @@ body:not([data-mode=C]) .dock{background:linear-gradient(90deg,var(--vi-wash) 50
 #optL label{display:flex;align-items:center;gap:10px}
 #optL select{width:auto}
 #dockT{display:grid;grid-template-columns:1fr 1fr}
+#pickT{display:grid;grid-template-columns:1fr 1fr;padding-bottom:12px}
+#pickT select{justify-self:start;width:auto;min-width:0;max-width:calc(100% - 2*clamp(16px,4vw,64px));margin:0 clamp(16px,4vw,64px);min-height:44px;font-weight:600;text-overflow:ellipsis}
+#sA{color:var(--vi-deep)}#sB{color:var(--en-deep)}
+:is(.cell,.now):is(:lang(ar),:lang(fa),:lang(ur),:lang(sd)){letter-spacing:0}
 .side{border:0;min-height:132px;padding:20px clamp(16px,4vw,64px);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:20px;text-align:left;touch-action:none;user-select:none;transition:background-color .18s}
 .side .mic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:var(--on);transition:transform .18s}
 .side .mic svg{width:32px;height:32px}
@@ -218,7 +222,8 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
 .dhead{padding:max(14px,env(safe-area-inset-top)) 20px 12px}.dlg{padding:0 20px 20px;flex:1}
 .dfoot{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}.btn{min-height:44px}
 /* đối mặt: nửa trên quay ngược cho người ngồi đối diện */
-.face header,.face #logT{display:none!important}
+.face header,.face #logT,.face #pickT{display:none!important}
+#pickT{gap:12px;padding:0 16px 10px}#pickT select{justify-self:stretch;width:100%;max-width:none;margin:0}
 .face .dock{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
 .face #dockT{display:contents}
 .face .half.e{grid-row:1;transform:rotate(180deg);background:var(--en-wash);padding-bottom:0}
@@ -252,7 +257,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
 <main>
   <div class="log" id="logT" aria-live="polite"><div class="empty">
     <div class="v"><div class="forT"><strong>Giữ nút, nói, rồi thả ra để nghe bản dịch.</strong><p>Bạn cũng có thể chạm một lần để bắt đầu và chạm lần nữa để dừng. Hãy cho người cùng nói biết lời nói được gửi tới Google để dịch.</p></div><div class="forL"><strong>Nghe người khác nói, bản dịch chạy theo.</strong><p>Chọn ngôn ngữ đang được nói. Nên đeo tai nghe, hoặc tắt “Đọc bản dịch” để chỉ xem chữ. Hãy cho người nói biết lời nói được gửi tới Google để dịch.</p></div></div>
-    <div class="e" lang="en"><div class="forT"><strong>Hold the button, speak, then let go to hear the translation.</strong><p>Your speech is sent to Google to be translated.</p></div><div class="forL"><strong>Listen to someone speak with live translation.</strong><p>Speech is sent to Google to be translated.</p></div></div>
+    <div class="e" lang="en"><div class="forT" id="howB"><strong>Hold the button, speak, then let go to hear the translation.</strong><p>Your speech is sent to Google to be translated.</p></div><div class="forL"><strong>Listen to someone speak with live translation.</strong><p>Speech is sent to Google to be translated.</p></div></div>
   </div></div>
   <div class="log" id="logC" aria-live="polite" hidden><div class="empty"><div><strong>Hôm nay bạn muốn nói chuyện gì?</strong><p>Nói tiếng Anh hoặc tiếng Việt đều được. Bạn có thể ngắt lời AI bất cứ lúc nào.</p><p>Đọc hoặc gõ một đề hình học phẳng, AI sẽ vẽ hình rồi giảng.</p><p>Hoặc nhờ: “Nhắn cho Lan là 7 giờ tối tôi về”, “Gọi cho mẹ”, “Mở YouTube tìm nhạc Trịnh”.</p></div></div></div>
   <div class="dock">
@@ -261,9 +266,10 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
       <label id="lSrc">Nghe từ <select id="sSrc"><option value="mic">Micro</option><option value="tab">Thẻ trình duyệt đang phát</option></select></label>
       <label><input type="checkbox" id="cRead" checked>Đọc bản dịch</label>
     </div>
+    <div id="pickT"><select id="sA" aria-label="Ngôn ngữ bên trái"></select><select id="sB" aria-label="Ngôn ngữ bên phải"></select></div>
     <div id="dockT">
-      <div class="half v"><p class="now" id="nVi" lang="vi"></p><button class="side" id="bVi"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
-      <div class="half e"><p class="now" id="nEn" lang="en"></p><button class="side" id="bEn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
+      <div class="half v"><p class="now" id="nVi" lang="vi" dir="auto"></p><button class="side" id="bVi"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
+      <div class="half e"><p class="now" id="nEn" lang="en" dir="auto"></p><button class="side" id="bEn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
     </div>
     <div id="dockC" hidden>
       <button id="bChat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><canvas id="wC" aria-hidden="true"></canvas><span id="lChat">Bắt đầu nói</span></button>
@@ -311,7 +317,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
   <label for="iApps">Ứng dụng khác của bạn, mỗi dòng một cặp: tên = liên kết</label>
   <textarea id="iApps" rows="3" autocapitalize="off" spellcheck="false" placeholder="Báo = vnexpress.net"></textarea>
   <h3>Thuật ngữ khi phiên dịch</h3>
-  <label for="iTerms">Mỗi dòng một cặp, dạng: tiếng Việt = English</label>
+  <label for="iTerms">Mỗi dòng một cặp, dạng: tiếng Việt = English. Chỉ dùng khi dịch Việt – Anh.</label>
   <textarea id="iTerms" rows="4" placeholder="càng đáp = landing gear"></textarea>
   <div id="addHome"><h3>Mở như một ứng dụng</h3>
   <p class="hint">Trong Safari, nhấn nút Chia sẻ rồi chọn “Thêm vào MH chính”. Mở từ biểu tượng mới, bạn cần dán khóa thêm một lần.</p></div>
@@ -347,7 +353,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.8.1';
+const VER='1.9';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
@@ -530,17 +536,136 @@ const sys=t=>({systemInstruction:{parts:[{text:t}]}});
 
 /* ---------- phiên dịch ---------- */
 let heldKey='';
-const DIR={vi:{to:'en',btn:'bVi',name:'Vietnamese',target:'English'},en:{to:'vi',btn:'bEn',name:'English',target:'Vietnamese'}};
+/* ---------- ngôn ngữ: mỗi bên một tiếng, 'vi' là bên trái (hoặc dưới), 'en' là bên phải (hoặc trên) ---------- */
+// Theo bảng ngôn ngữ của Gemini Live Translate: mã | tên tiếng Việt | tên tiếng Anh | tên bản ngữ
+const LANGS=`vi|Việt|Vietnamese|Tiếng Việt
+en|Anh|English|English
+zh-Hans|Trung, chữ giản thể|Mandarin Chinese|中文
+zh-Hant|Trung, chữ phồn thể|Mandarin Chinese|中文
+ja|Nhật|Japanese|日本語
+ko|Hàn|Korean|한국어
+fr|Pháp|French|Français
+de|Đức|German|Deutsch
+es|Tây Ban Nha|Spanish|Español
+ru|Nga|Russian|Русский
+th|Thái|Thai|ภาษาไทย
+lo|Lào|Lao|ພາສາລາວ
+km|Khmer|Khmer|ភាសាខ្មែរ
+id|Indonesia|Indonesian|Bahasa Indonesia
+it|Ý|Italian|Italiano
+pt-BR|Bồ Đào Nha, Brazil|Brazilian Portuguese|Português
+sq|Albania|Albanian|Shqip
+am|Amhara|Amharic|አማርኛ
+ar|Ả Rập|Arabic|العربية
+hy|Armenia|Armenian|Հայերեն
+az|Azerbaijan|Azerbaijani|Azərbaycanca
+af|Afrikaans|Afrikaans|Afrikaans
+ak|Akan|Akan|Akan
+pl|Ba Lan|Polish|Polski
+fa|Ba Tư|Persian|فارسی
+eu|Basque|Basque|Euskara
+be|Belarus|Belarusian|Беларуская
+bn|Bengal|Bengali|বাংলা
+pt-PT|Bồ Đào Nha, châu Âu|European Portuguese|Português
+bg|Bulgaria|Bulgarian|Български
+ca|Catalan|Catalan|Català
+hr|Croatia|Croatian|Hrvatski
+da|Đan Mạch|Danish|Dansk
+he|Do Thái|Hebrew|עברית
+et|Estonia|Estonian|Eesti
+fil|Filipino|Filipino|Filipino
+gl|Galicia|Galician|Galego
+ka|Gruzia|Georgian|ქართული
+gu|Gujarat|Gujarati|ગુજરાતી
+nl|Hà Lan|Dutch|Nederlands
+ha|Hausa|Hausa|Hausa
+hi|Hindi|Hindi|हिन्दी
+hu|Hungary|Hungarian|Magyar
+el|Hy Lạp|Greek|Ελληνικά
+is|Iceland|Icelandic|Íslenska
+jv|Java|Javanese|Basa Jawa
+kn|Kannada|Kannada|ಕನ್ನಡ
+kk|Kazakh|Kazakh|Қазақша
+rw|Kinyarwanda|Kinyarwanda|Ikinyarwanda
+lv|Latvia|Latvian|Latviešu
+lt|Litva|Lithuanian|Lietuvių
+mk|Macedonia|Macedonian|Македонски
+ms|Mã Lai|Malay|Bahasa Melayu
+ml|Malayalam|Malayalam|മലയാളം
+mr|Marathi|Marathi|मराठी
+my|Miến Điện|Burmese|မြန်မာဘာသာ
+mn|Mông Cổ|Mongolian|Монгол
+no|Na Uy|Norwegian|Norsk
+ne|Nepal|Nepali|नेपाली
+fi|Phần Lan|Finnish|Suomi
+pa|Punjab|Punjabi|ਪੰਜਾਬੀ
+ro|Romania|Romanian|Română
+cs|Séc|Czech|Čeština
+sr|Serbia|Serbian|Српски
+sd|Sindh|Sindhi|سنڌي
+si|Sinhala|Sinhala|සිංහල
+sk|Slovakia|Slovak|Slovenčina
+sl|Slovenia|Slovenian|Slovenščina
+su|Sunda|Sundanese|Basa Sunda
+sw|Swahili|Swahili|Kiswahili
+ta|Tamil|Tamil|தமிழ்
+te|Telugu|Telugu|తెలుగు
+tr|Thổ Nhĩ Kỳ|Turkish|Türkçe
+sv|Thụy Điển|Swedish|Svenska
+uk|Ukraina|Ukrainian|Українська
+ur|Urdu|Urdu|اردو
+uz|Uzbek|Uzbek|Oʻzbekcha
+zu|Zulu|Zulu|isiZulu`.split('\n').map(l=>{const [code,vn,name,own]=l.split('|');return {code,vn,name,own,tieng:'tiếng '+vn.split(',')[0]}});
+const LANG=Object.fromEntries(LANGS.map(l=>[l.code,l])),COMMON=16;
+// Chữ trên nút cho người nói tiếng đó: nói, giữ nút, chờ, nói đi, hướng dẫn, báo gửi tới Google. Tiếng khác dùng tên bản ngữ và chữ tiếng Anh.
+const SAY={
+vi:['Nói tiếng Việt','giữ nút để nói','Chờ một chút…','Nói đi, rồi thả ra','Giữ nút, nói, rồi thả ra để nghe bản dịch.','Lời nói được gửi tới Google để dịch.'],
+en:['Speak English','hold to speak','One moment…','Speak now, then let go','Hold the button, speak, then let go to hear the translation.','Your speech is sent to Google to be translated.'],
+'zh-Hans':['说中文','按住说话','请稍等…','请说，说完松开','按住按钮说话，松开后即可听到翻译。','您的语音会发送给 Google 进行翻译。'],
+'zh-Hant':['說中文','按住說話','請稍候…','請說，說完放開','按住按鈕說話，放開後即可聽到翻譯。','您的語音會傳送給 Google 進行翻譯。'],
+ja:['日本語で話す','押しながら話す','少々お待ちください…','話し終えたら離す','ボタンを押しながら話し、離すと翻訳が流れます。','音声は翻訳のため Google に送信されます。'],
+ko:['한국어로 말하기','누르고 말하세요','잠시만요…','말한 뒤 손을 떼세요','버튼을 누른 채 말하고, 손을 떼면 번역이 들립니다.','음성은 번역을 위해 Google로 전송됩니다.'],
+fr:['Parler français','maintenez pour parler','Un instant…','Parlez, puis relâchez','Maintenez le bouton, parlez, puis relâchez pour entendre la traduction.','Votre voix est envoyée à Google pour être traduite.'],
+de:['Deutsch sprechen','zum Sprechen halten','Einen Moment…','Sprechen, dann loslassen','Taste halten, sprechen, dann loslassen, um die Übersetzung zu hören.','Ihre Sprache wird zur Übersetzung an Google gesendet.'],
+es:['Hablar español','mantén pulsado para hablar','Un momento…','Habla y luego suelta','Mantén pulsado el botón, habla y suéltalo para oír la traducción.','Tu voz se envía a Google para traducirla.'],
+ru:['Говорить по-русски','удерживайте и говорите','Подождите…','Говорите, затем отпустите','Удерживайте кнопку, говорите, затем отпустите, чтобы услышать перевод.','Ваша речь отправляется в Google для перевода.'],
+th:['พูดภาษาไทย','กดค้างแล้วพูด','รอสักครู่…','พูดได้เลย แล้วปล่อยปุ่ม','กดปุ่มค้างไว้ พูด แล้วปล่อยเพื่อฟังคำแปล','เสียงของคุณจะถูกส่งไปยัง Google เพื่อแปล'],
+id:['Bicara bahasa Indonesia','tahan untuk bicara','Sebentar…','Bicara, lalu lepaskan','Tahan tombol, bicara, lalu lepaskan untuk mendengar terjemahan.','Suara Anda dikirim ke Google untuk diterjemahkan.'],
+it:['Parla italiano','tieni premuto per parlare','Un momento…','Parla, poi rilascia','Tieni premuto il pulsante, parla, poi rilascia per ascoltare la traduzione.','La tua voce viene inviata a Google per la traduzione.'],
+'pt-BR':['Falar português','segure para falar','Um momento…','Fale e depois solte','Segure o botão, fale e solte para ouvir a tradução.','Sua voz é enviada ao Google para ser traduzida.']};
+SAY['pt-PT']=['Falar português',...SAY.en.slice(1)];
+if(!LANG[cfg.a])cfg.a='vi';if(!LANG[cfg.b]||cfg.b===cfg.a)cfg.b=cfg.a==='en'?'vi':'en';
+const DIR={vi:{to:'en',btn:'bVi',sel:'sA',key:'V'},en:{to:'vi',btn:'bEn',sel:'sB',key:'E'}};
+const T_TXT={},L_TXT={},T_WAIT={},T_GO={};
+const langOf=f=>LANG[f==='vi'?cfg.a:cfg.b];
+const howBox=$('howB'); // giữ lại vì phần hướng dẫn bị gỡ khỏi trang sau lượt đầu
+function langSet(){
+  for(const f in DIR){
+    const me=langOf(f),you=langOf(DIR[f].to),s=SAY[me.code]||[me.own,...SAY.en.slice(1)];
+    T_TXT[f]=[s[0],s[1]];T_WAIT[f]=s[2];T_GO[f]=s[3];L_TXT[f]=['Nghe '+me.tieng,'dịch liên tục sang '+you.tieng];$(DIR[f].sel).value=me.code}
+  const c=SAY[cfg.b]?cfg.b:'en',h=howBox;h.lang=c;h.querySelector('strong').textContent=SAY[c][4];h.querySelector('p').textContent=SAY[c][5];
+}
+for(const f in DIR){const s=$(DIR[f].sel),group=(name,l)=>{const g=el('optgroup');g.label=name;for(const x of l)g.append(new Option(x.vn.replace(', chữ',''),x.code));s.append(g)};
+  group('Hay dùng',LANGS.slice(0,COMMON));group('Các tiếng khác',LANGS.slice(COMMON).sort((a,b)=>a.vn.localeCompare(b.vn,'vi')));
+  s.onchange=()=>{const mine=f==='vi'?'a':'b',other=mine==='a'?'b':'a',old=cfg[mine];tQuit();lStop();
+    cfg[mine]=s.value;if(cfg[other]===s.value)cfg[other]=old; // chọn trùng tiếng của bên kia: đổi chỗ hai bên
+    store.set('cfg',JSON.stringify(cfg));note('lang',cfg.a,cfg.b);$('nVi')&&($('nVi').textContent=$('nEn').textContent='');notice('');langSet();paintMode()}}
+langSet();
 const T={st:'idle',turn:null,s:{},all:[],timer:0,idle:0};
+// Thuật ngữ được nhập theo cặp Việt = Anh nên chỉ dùng khi dịch giữa hai tiếng này.
 function terms(from){
+  const a=langOf(from).code,b=langOf(DIR[from].to).code;if(a+b!=='vien'&&a+b!=='envi')return '';
   const pairs=cfg.terms.split('\n').map(l=>l.split('=').map(x=>x.trim())).filter(p=>p.length===2&&p[0]&&p[1]);
-  return pairs.map(([v,e])=>from==='vi'?`"${v}" -> "${e}"`:`"${e}" -> "${v}"`).join('\n');
+  return pairs.map(([v,e])=>a==='vi'?`"${v}" -> "${e}"`:`"${e}" -> "${v}"`).join('\n');
+}
+function tSetup(from){
+  const me=langOf(from),you=langOf(DIR[from].to),g=terms(from);
+  const text=`Translate spoken ${me.name} into natural ${you.name}. Keep numbers, units, names and part codes exact.`+(g?`\nAlways use these terms:\n${g}`:'');
+  return n=>setup(T_MODEL,{translationConfig:{targetLanguageCode:you.code,echoTargetLanguage:false}},sys(text),n);
 }
 function tSession(from){
-  const d=DIR[from];let s;
-  const g=terms(from);
-  const text=`Translate spoken ${d.name} into natural ${d.target}. Keep numbers, units, names and part codes exact.`+(g?`\nAlways use these terms:\n${g}`:'');
-  s=T.s[from]=new Live('T-'+from,n=>setup(T_MODEL,{translationConfig:{targetLanguageCode:d.to,echoTargetLanguage:false}},sys(text),n),{
+  let s;
+  s=T.s[from]=new Live('T-'+from,tSetup(from),{
     inText:t=>tText(s,'src',t),outText:t=>tText(s,'dst',t),
     audio:a=>{const u=s.turn;if(!u)return;if(!u.first&&u.end)u.first=performance.now();u.last=performance.now();u.pcm.push(a);if(T.turn===u&&T.st!=='rec')tPlay(u)},
     closed:(c,r,was)=>{const u=s.turn;if(u&&T.turn===u&&T.st!=='idle'&&!(was&&T.st==='wait'&&u.dst)){if(T.st==='rec')tStopCapture();tFinish(u,explain(c,r))}
@@ -552,11 +677,11 @@ function tText(s,k,t){const u=s.turn;if(!u)return;u.last=performance.now();keepE
 function tPlay(u){while(u.played<u.pcm.length)speaker.play(u.pcm[u.played++])}
 function paintNow(u){const me=u.from==='vi'?$('nVi'):$('nEn'),you=u.from==='vi'?$('nEn'):$('nVi');me.textContent=u.src.trim();you.textContent=u.dst.trim();me.classList.add('own');you.classList.remove('own');you.scrollTop=1e6;me.scrollTop=1e6}
 function tNew(from){
-  $('nVi').textContent=$('nEn').textContent='';
-  const box=el('div','pair to-'+DIR[from].to),vi=el('div','cell vi'),en=el('div','cell en'),meta=el('div','meta '+DIR[from].to);vi.lang='vi';en.lang='en';
+  $('nVi').textContent=$('nEn').textContent='';$('nVi').lang=langOf('vi').code;$('nEn').lang=langOf('en').code;
+  const box=el('div','pair to-'+DIR[from].to),vi=el('div','cell vi'),en=el('div','cell en'),meta=el('div','meta '+DIR[from].to);vi.lang=langOf('vi').code;en.lang=langOf('en').code;vi.dir=en.dir='auto';
   (from==='vi'?vi:en).classList.add('src');(from==='vi'?en:vi).classList.add('dst');box.append(vi,en,meta);
   const e=$('logT').querySelector('.empty');if(e)e.remove();$('logT').append(box);$('logT').scrollTop=1e9;
-  return {from,src:'',dst:'',pcm:[],played:0,peak:0,start:performance.now(),end:0,first:0,last:0,el:{box,meta,src:from==='vi'?vi:en,dst:from==='vi'?en:vi}};
+  return {from,dir:langOf(from).tieng.replace('t','T')+' → '+langOf(DIR[from].to).tieng,src:'',dst:'',pcm:[],played:0,peak:0,start:performance.now(),end:0,first:0,last:0,el:{box,meta,src:from==='vi'?vi:en,dst:from==='vi'?en:vi}};
 }
 function tButtons(){for(const f in DIR){const b=$(DIR[f].btn),on=mode==='L'?L.on&&L.from===f:T.st==='rec'&&T.turn&&T.turn.from===f;b.classList.toggle('on',!!on);b.classList.toggle('wait',!!on&&mode==='T'&&!mic.onChunk);if(mode==='T')b.querySelector('small').textContent=on?(mic.onChunk?T_GO:T_WAIT)[f]:T_TXT[f][1];if(mode==='L')b.querySelector('b').textContent=on?'Dừng nghe':L_TXT[f][0];b.disabled=mode==='T'&&T.st==='rec'&&!on;b.setAttribute('aria-pressed',!!on)}}
 async function tStart(from){
@@ -570,7 +695,7 @@ async function tStart(from){
   const s=tSession(from);s.turn=u;
   try{await mic.open()}catch(e){if(T.turn===u&&T.st==='rec'&&e.name!=='Cancelled'){note('mic error',e.name);tFinish(u,micError(e))}return}
   if(T.turn!==u||T.st!=='rec')return;
-  status(from==='vi'?'Đang nghe tiếng Việt…':'Listening to English…');
+  status(langOf(from).code==='en'?'Listening to English…':'Đang nghe '+langOf(from).tieng+'…');
   mic.onChunk=(pcm,rms)=>{u.peak=Math.max(u.peak,rms);s.audio(b64(pcm))};tButtons();
   u.cap=setTimeout(()=>{if(T.turn===u&&T.st==='rec'){tStop();notice('Mỗi lượt nói tối đa 3 phút. Phần mềm đang dịch phần đã nghe.')}},MAX_REC);
 }
@@ -628,9 +753,6 @@ addEventListener('blur',()=>{if(heldKey){heldKey='';tStop()}});
 
 /* ---------- nghe liên tục: một chiều, dịch song song khi người ta đang nói ---------- */
 const L={on:false,from:'',s:null,u:null,at:0,act:0,tries:0,gen:0,timer:0};
-const L_TXT={vi:['Nghe tiếng Việt','dịch liên tục sang tiếng Anh'],en:['Nghe tiếng Anh','dịch liên tục sang tiếng Việt']};
-const T_TXT={vi:['Nói tiếng Việt','giữ nút để nói'],en:['Speak English','hold to speak']};
-const T_WAIT={vi:'Chờ một chút…',en:'One moment…'},T_GO={vi:'Nói đi, rồi thả ra',en:'Speak now, then let go'};
 function lText(k,t){
   const now=performance.now();
   if(L.u&&(now-L.at>2500||(L.u.dst.length>500&&/[.?!…]\s*$/.test(L.u.dst))))L.u=null; // đoạn mới sau khoảng lặng
@@ -638,9 +760,8 @@ function lText(k,t){
   L.at=L.act=now;const u=L.u;keepEnd($('logT'),()=>{u[k]+=t;u.el[k].textContent=u[k].trim();paintNow(u)});
 }
 function lConnect(){
-  const my=++L.gen,ok=f=>(...a)=>{if(my===L.gen)f(...a)},d=DIR[L.from],g=terms(L.from);
-  const text=`Translate spoken ${d.name} into natural ${d.target}. Keep numbers, units, names and part codes exact.`+(g?`\nAlways use these terms:\n${g}`:'');
-  L.s=new Live('L-'+L.from,n=>setup(T_MODEL,{translationConfig:{targetLanguageCode:d.to,echoTargetLanguage:false}},sys(text),n),{
+  const my=++L.gen,ok=f=>(...a)=>{if(my===L.gen)f(...a)};
+  L.s=new Live('L-'+L.from,tSetup(L.from),{
     ready:ok(()=>status('Đang nghe và dịch…')),
     inText:ok(t=>lText('src',t)),outText:ok(t=>{L.tries=0;lText('dst',t)}),
     audio:ok(a=>{if(readAloud)speaker.play(a)}),
@@ -1372,8 +1493,8 @@ function paintMode(){
   paintFace();
   document.body.dataset.mode=mode;
   for(const [id,k] of [['tT','T'],['tL','L'],['tC','C']]){$(id).setAttribute('aria-selected',mode===k);$(id).tabIndex=mode===k?0:-1}
-  $('logT').hidden=$('dockT').hidden=mode==='C';$('logC').hidden=$('dockC').hidden=mode!=='C';$('optL').hidden=mode!=='L';
-  const X=mode==='L'?L_TXT:T_TXT;for(const f in DIR){const b=$(DIR[f].btn);b.querySelector('b').textContent=X[f][0];b.querySelector('small').textContent=X[f][1];b.lang=f==='en'&&mode==='T'?'en':'vi'}
+  $('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C';$('logC').hidden=$('dockC').hidden=mode!=='C';$('optL').hidden=mode!=='L';
+  const X=mode==='L'?L_TXT:T_TXT;for(const f in DIR){const b=$(DIR[f].btn);b.querySelector('b').textContent=X[f][0];b.querySelector('small').textContent=X[f][1];b.lang=mode==='T'?langOf(f).code:'vi'}
   tButtons()}
 const TABS=['T','L','C'];for(const k of TABS){$('t'+k).onclick=()=>setMode(k);$('t'+k).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){const n=TABS[(TABS.indexOf(k)+d)%3];setMode(n);$('t'+n).focus()}}}
 async function download(name,text){
@@ -1382,7 +1503,7 @@ async function download(name,text){
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
 const emptyT=$('logT').firstElementChild,emptyC=$('logC').firstElementChild;
 $('bSave').onclick=()=>{
-  const x=mode!=='C'?T.all.map(u=>`[${u.from==='vi'?'Việt → Anh':'Anh → Việt'}]\r\n${u.src.trim()}\r\n→ ${u.dst.trim()}`):C.all.map(m=>({me:'Bạn: ',ai:'AI: ',fig:'Hình vẽ: ',act:'Soạn sẵn: '})[m.who]+m.text.trim()+(m.src&&m.src.length?'\r\nNguồn: '+m.src.map(s=>s.title+' '+s.uri).join(' ; '):''));
+  const x=mode!=='C'?T.all.map(u=>`[${u.dir}]\r\n${u.src.trim()}\r\n→ ${u.dst.trim()}`):C.all.map(m=>({me:'Bạn: ',ai:'AI: ',fig:'Hình vẽ: ',act:'Soạn sẵn: '})[m.who]+m.text.trim()+(m.src&&m.src.length?'\r\nNguồn: '+m.src.map(s=>s.title+' '+s.uri).join(' ; '):''));
   if(!x.length){notice('Chưa có nội dung để lưu.');return}
   download((mode!=='C'?'phien-dich-':'tro-chuyen-')+stamp()+'.txt',x.join('\r\n\r\n'))};
 $('bClear').onclick=()=>{
