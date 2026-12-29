@@ -117,6 +117,11 @@ body:not([data-mode=C]) .dock{background:linear-gradient(90deg,var(--vi-wash) 50
 #optL{display:flex;justify-content:center;align-items:center;gap:10px 28px;flex-wrap:wrap;padding:2px 20px 12px}
 #optL label{display:flex;align-items:center;gap:10px}
 #optL select{width:auto}
+#optL{column-gap:clamp(8px,4vw,28px)}#optL label{gap:8px;white-space:nowrap}@media (max-width:480px){#optL label{font-size:clamp(13.5px,4vw,16px)}}
+#bDark{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 14px;min-height:40px;font-size:15px;white-space:nowrap}
+#dark{position:fixed;inset:0;z-index:99;background:#000;color:#8a8a8a;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:0}
+#dark p{margin:0;max-width:22em;white-space:pre-line;opacity:0;transition:opacity .6s}#dark.say p{opacity:1}
+html.dark,html.dark body{background:#000}
 #dockT{display:grid;grid-template-columns:1fr 1fr}
 #pickT{display:grid;grid-template-columns:1fr 1fr;padding-bottom:12px}
 #pickT select{justify-self:start;width:auto;min-width:0;max-width:calc(100% - 2*clamp(16px,4vw,64px));margin:0 clamp(16px,4vw,64px);min-height:44px;font-weight:600;text-overflow:ellipsis}
@@ -261,10 +266,11 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
   </div></div>
   <div class="log" id="logC" aria-live="polite" hidden><div class="empty"><div><strong>Hôm nay bạn muốn nói chuyện gì?</strong><p>Nói tiếng Anh hoặc tiếng Việt đều được. Bạn có thể ngắt lời AI bất cứ lúc nào.</p><p>Đọc hoặc gõ một đề hình học phẳng, AI sẽ vẽ hình rồi giảng.</p><p>Hoặc nhờ: “Nhắn cho Lan là 7 giờ tối tôi về”, “Gọi cho mẹ”, “Mở YouTube tìm nhạc Trịnh”.</p></div></div></div>
   <div class="dock">
-    <div class="bar"><div id="status" role="status"></div><button id="bFace" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13m-4-4 4 4 4-4M17 20V7m-4 4 4-4 4 4"/></svg><span>Đối mặt</span></button></div>
+    <div class="bar"><div id="status" role="status"></div><button type="button" id="bDark" hidden>Màn hình đen</button><button id="bFace" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13m-4-4 4 4 4-4M17 20V7m-4 4 4-4 4 4"/></svg><span>Đối mặt</span></button></div>
     <div id="optL" hidden>
       <label id="lSrc">Nghe từ <select id="sSrc"><option value="mic">Micro</option><option value="tab">Thẻ trình duyệt đang phát</option></select></label>
       <label><input type="checkbox" id="cRead" checked>Đọc bản dịch</label>
+      <label><input type="checkbox" id="cLock">Dịch khi khóa máy</label>
     </div>
     <div id="pickT"><select id="sA" aria-label="Ngôn ngữ bên trái"></select><select id="sB" aria-label="Ngôn ngữ bên phải"></select></div>
     <div id="dockT">
@@ -277,6 +283,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
     </div>
   </div>
 </main>
+<div id="dark" role="button" tabindex="0" aria-label="Nhấn giữ một giây để mở lại màn hình" hidden><p></p></div>
 <dialog id="dlg" aria-labelledby="hSet">
 <div class="dhead"><h2 id="hSet">Cài đặt</h2></div>
 <div class="dlg">
@@ -353,7 +360,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.9';
+const VER='1.9.1';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
@@ -437,8 +444,10 @@ const mic={
   get good(){return this.flows&&!!this.heard},
   ends(t){t.onended=()=>{note('mic ended');this.tick()}},
   guard(){clearInterval(this.watch);this.heard=this.built=this.busy=false;this.tries=this.hush=0;this.mark=performance.now();this.at=0;this.watch=setInterval(()=>this.tick(),400)},
+  back(){this.guard();this.mark=performance.now()+5000;if(this.track()&&this.track().muted)this.hush=this.mark}, // vừa mở khóa: cho iPhone thêm 5 giây tự trả micro
   async tick(){
     const t=this.track(),now=performance.now(),g=this.gen;if(!this.want||!t||this.busy||!this.nodes)return;
+    if(document.hidden){const c=audio.get();if(c.state!=='running')c.resume().catch(()=>{});return}
     const dead=t.readyState==='ended',c=audio.get();
     if(!dead&&c.state!=='running')c.resume().catch(()=>{});
     if(!t.muted)this.hush=0;else if(!this.hush)this.hush=now;
@@ -683,7 +692,7 @@ function tNew(from){
   const e=$('logT').querySelector('.empty');if(e)e.remove();$('logT').append(box);$('logT').scrollTop=1e9;
   return {from,dir:langOf(from).tieng.replace('t','T')+' → '+langOf(DIR[from].to).tieng,src:'',dst:'',pcm:[],played:0,peak:0,start:performance.now(),end:0,first:0,last:0,el:{box,meta,src:from==='vi'?vi:en,dst:from==='vi'?en:vi}};
 }
-function tButtons(){for(const f in DIR){const b=$(DIR[f].btn),on=mode==='L'?L.on&&L.from===f:T.st==='rec'&&T.turn&&T.turn.from===f;b.classList.toggle('on',!!on);b.classList.toggle('wait',!!on&&mode==='T'&&!mic.onChunk);if(mode==='T')b.querySelector('small').textContent=on?(mic.onChunk?T_GO:T_WAIT)[f]:T_TXT[f][1];if(mode==='L')b.querySelector('b').textContent=on?'Dừng nghe':L_TXT[f][0];b.disabled=mode==='T'&&T.st==='rec'&&!on;b.setAttribute('aria-pressed',!!on)}}
+function tButtons(){for(const f in DIR){const b=$(DIR[f].btn),on=mode==='L'?L.on&&L.from===f:T.st==='rec'&&T.turn&&T.turn.from===f;b.classList.toggle('on',!!on);b.classList.toggle('wait',!!on&&mode==='T'&&!mic.onChunk);if(mode==='T')b.querySelector('small').textContent=on?(mic.onChunk?T_GO:T_WAIT)[f]:T_TXT[f][1];if(mode==='L')b.querySelector('b').textContent=on?'Dừng nghe':L_TXT[f][0];b.disabled=mode==='T'&&T.st==='rec'&&!on;b.setAttribute('aria-pressed',!!on)}$('bDark').hidden=!(mode==='L'&&L.on);if(!L.on)dark(false)}
 async function tStart(from){
   if(mode==='L')return lToggle(from);
   if(T.st==='rec')return;
@@ -767,9 +776,9 @@ function lConnect(){
     audio:ok(a=>{if(readAloud)speaker.play(a)}),
     goAway:ok(()=>{L.s.close();lConnect()}),
     closed:ok((c,r,was)=>{
-      const fatal=(!was&&c!==1006&&r!=='timeout')||/api key|quota|exhausted|billing/i.test(r);
-      if(fatal||L.tries>=3||!navigator.onLine){lStop();notice(explain(c,r));return}
-      L.tries++;status('Mất kết nối, đang nối lại…');setTimeout(ok(()=>{if(L.on)lConnect()}),600*L.tries)})
+      const fatal=(!was&&c!==1006&&r!=='timeout')||/api key|quota|exhausted|billing/i.test(r),hid=document.hidden;
+      if(fatal||!hid&&(L.tries>=3||!navigator.onLine)){lStop();notice(explain(c,r));return}
+      L.tries++;status('Mất kết nối, đang nối lại…');setTimeout(ok(()=>{if(L.on)lConnect()}),Math.min(5000,600*L.tries))})
   });
 }
 async function lToggle(from){
@@ -781,10 +790,34 @@ async function lToggle(from){
   try{await mic.open()}catch(e){if(L.run===run&&L.on&&e.name!=='Cancelled'){const m=micError(e);lStop();notice(m)}return}
   if(L.run!==run||!L.on)return;
   status('Đang kết nối…');lConnect();
-  mic.onChunk=pcm=>{if(L.s&&!L.s.dead)L.s.audio(b64(pcm))};
+  mic.onChunk=(pcm,v)=>{if(L.away&&(v>1e-5||!mic.track()?.muted))lHeard();if(L.s&&!L.s.dead)L.s.audio(b64(pcm))};
   L.timer=setInterval(()=>{if(performance.now()-L.act>600000){lStop();notice('Đã tự dừng vì 10 phút không nghe thấy lời nói.')}},5000);
 }
 function lStop(){L.gen++;L.run=(L.run||0)+1;if(!L.on)return;L.on=false;clearInterval(L.timer);if(L.s)L.s.close();L.s=L.u=null;mic.rest();speaker.stop();tButtons();status('')}
+// Khóa màn hình: vẫn nghe tiếp chừng nào iPhone còn đưa tiếng về, và đo xem đã mất bao lâu (đồng hồ thật, vì performance.now có thể đứng khi máy ngủ).
+function lHeard(){const a=L.away,n=Date.now();if(n-a.last>3000)a.lost+=n-a.last;a.last=n}
+function lHide(){L.away={at:Date.now(),last:Date.now(),lost:0};note('L hidden');audio.get().onstatechange=()=>{if(L.away&&L.on&&document.hidden&&audio.ctx.state!=='running')audio.ctx.resume().catch(()=>{})};audio.wake()}
+const span=ms=>ms<60000?Math.max(1,Math.round(ms/1000))+' giây':Math.round(ms/60000)+' phút';
+function lBack(){
+  const a=L.away;if(!a)return;if(L.on)lHeard();L.away=null;const all=Date.now()-a.at;note('L back',Math.round(all/1000),'lost',Math.round(a.lost/1000),mic.track()?.muted?'muted':'',audio.get().state);
+  if(!L.on)return;
+  L.act=performance.now();L.tries=0;audio.wake();mic.back();
+  if(a.lost>10000||!L.s||L.s.dead||L.s.ws.readyState>1){if(L.s)L.s.close();status('Đang nối lại…');lConnect()}
+  if(a.lost)notice('Khi khóa màn hình '+span(all)+', iPhone đã ngắt micro khoảng '+span(a.lost)+', nên đoạn đó không được dịch. Phần mềm đang nghe tiếp. Lần sau hãy dùng nút “Màn hình đen” thay cho khóa máy.');
+  else if(all>5000)notice('Đã nghe và dịch suốt '+span(all)+' khóa màn hình.');
+}
+// Màn hình đen: máy vẫn thức nên iPhone không ngắt micro; chạm nhầm trong túi không làm gì, phải nhấn giữ một giây.
+let darkT=0,holdT=0,held=false;const themes=[...document.querySelectorAll('meta[name=theme-color]')].map(m=>[m,m.content]);
+function darkSay(){$('dark').classList.add('say');clearTimeout(darkT);darkT=setTimeout(()=>$('dark').classList.remove('say'),4000)}
+function dark(on){const d=$('dark');if(on!==d.hidden)return;d.hidden=!on;held=false;clearTimeout(holdT);document.documentElement.classList.toggle('dark',on);for(const [m,c] of themes)m.content=on?'#000000':c;
+  if(on){d.firstElementChild.textContent='Vẫn đang nghe và dịch.\nNhấn giữ một giây để mở lại màn hình.\nĐừng bấm nút khóa máy.'+(readAloud?'':'\nBản dịch chỉ hiện chữ vì “Đọc bản dịch” đang tắt.');darkSay();d.focus()}}
+$('bDark').onclick=()=>dark(true);
+$('dark').onpointerdown=e=>{e.preventDefault();darkSay();clearTimeout(holdT);held=false;holdT=setTimeout(()=>{held=true;$('dark').firstElementChild.textContent='Thả tay ra để mở lại màn hình.'},1000)};
+$('dark').onpointerup=$('dark').onpointercancel=()=>{clearTimeout(holdT);if(held){held=false;setTimeout(()=>dark(false),400)}}; // đợi cú chạm qua hẳn, kẻo rơi xuống nút bên dưới
+$('dark').oncontextmenu=e=>e.preventDefault();
+$('dark').onclick=e=>{if(e.detail===0)dark(false)}; // trình đọc màn hình
+$('dark').onkeydown=e=>{e.stopPropagation();if(/^(Escape|Enter| )$/.test(e.key)){e.preventDefault();dark(false)}};
+$('cLock').checked=cfg.lock!==false;$('cLock').onchange=()=>{cfg.lock=$('cLock').checked;store.set('cfg',JSON.stringify(cfg))};
 $('cRead').onchange=()=>{readAloud=$('cRead').checked;if(!readAloud)speaker.stop()};
 $('sSrc').onchange=()=>{if(L.on)lStop()};
 
@@ -1486,7 +1519,7 @@ let lock=null;
 async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>{lock=null}}else if(!on&&lock){const l=lock;lock=null;await l.release()}}catch{}}
 setInterval(()=>awake((L.on||C.on)&&!document.hidden),2000);
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden)return;const m='Đã dừng vì bạn chuyển sang ứng dụng khác hoặc khóa màn hình. iPhone không cho trang web nghe khi chạy ẩn.';
+  if(!document.hidden){lBack();return}if(L.on&&cfg.lock!==false){lHide();return}const m='Đã dừng vì bạn chuyển sang ứng dụng khác hoặc khóa màn hình. '+(L.on?'Muốn dịch tiếp khi khóa máy, hãy bật “Dịch khi khóa máy”.':'iPhone không cho trang web nghe khi chạy ẩn.');
   if(L.on){lStop();notice(m)}else if(C.on){const x=C.left;cStop();notice(x&&performance.now()-x.at<60000?'Đã tạm dừng để mở '+x.name+'. Muốn nói tiếp, hãy nhấn “Bắt đầu nói”.':m);C.left=null}else if(T.st==='rec'){T.s[T.turn.from].close();tFinish(T.turn,m)}
   mic.close()});
 function paintMode(){
