@@ -9,3 +9,4 @@ Trang web để phiên dịch (mặc định Anh-Việt, chọn được 78 ngô
 - Trong Trò chuyện, AI soạn sẵn tin nhắn, cuộc gọi, email, chỉ đường hoặc nút mở ứng dụng khác trên iPhone. Người dùng tự nhấn nút. Sổ liên lạc chỉ lưu trên máy, không gửi đi. Nếu mô hình giọng nói quên gọi công cụ, trang tự tạo thẻ hoặc hỏi lại một mô hình chữ của Google.
 - Trang tĩnh, không cần bước dựng. `index.html` là toàn bộ phần mềm, `cap.js` xử lý âm thanh từ micro.
 - Phông Be Vietnam Pro dùng theo giấy phép SIL Open Font License 1.1 (`OFL.txt`).
+- Thư mục `en/` là bản giao diện tiếng Anh, tên "Talk & Translate", cùng tính năng với bản 1.9.2.
