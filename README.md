@@ -1,6 +1,6 @@
 # Nói và Dịch Anh-Việt
 
-Trang web để phiên dịch Anh-Việt, nghe dịch liên tục và trò chuyện với AI bằng giọng nói. Làm cho iPhone (Safari).
+Trang web để phiên dịch (mặc định Anh-Việt, chọn được 78 ngôn ngữ cho mỗi bên), nghe dịch liên tục và trò chuyện với AI bằng giọng nói. Làm cho iPhone (Safari).
 
 - Cần khóa Gemini API của riêng bạn, tạo tại https://aistudio.google.com/apikey. Khóa không nằm trong kho này và chỉ được gửi tới Google.
 - Lời nói được gửi tới Google để dịch. Với khóa miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm.
