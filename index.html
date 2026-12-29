@@ -73,6 +73,10 @@ body[data-mode=T] .forL,body[data-mode=L] .forT{display:none}
 .msg span{display:block;font-size:14px;color:var(--soft);font-weight:400}
 .msg.me{margin-left:auto;background:var(--vi-wash);border-radius:18px 18px 4px 18px;padding:10px 18px 12px;width:fit-content}
 .msg.ai{font-size:20px;line-height:1.5}
+.msg.me.skip{background:none;border:1px dashed var(--soft);color:var(--soft)}
+.msg .ask{display:block;margin-top:8px;border:1px solid var(--soft);border-radius:99px;background:none;color:var(--ink);font-size:15px;padding:6px 14px}
+.msg .ask:hover,#bHush:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#bHush{border:1px solid var(--soft);border-radius:99px;background:none;color:var(--ink);font-weight:600;padding:13px 18px;white-space:nowrap}
 .msg .srcs{margin-top:8px;line-height:1.6}
 .msg .srcs a{color:var(--en);display:inline-block;padding:4px 0;margin-right:14px}
 .msg iframe{display:block;width:100%;height:64px;border:0;margin-top:6px}
@@ -81,7 +85,7 @@ body[data-mode=T] .forL,body[data-mode=L] .forT{display:none}
 .msg.fig.pin{position:sticky;top:-24px;padding-top:4px;z-index:1;border-bottom:1px solid var(--line)}
 .fig svg{display:block;width:100%;max-width:460px;margin:0 auto;stroke:none;height:auto;max-height:46vh;fill:none}
 .fig.pin svg{max-height:34vh}
-@media (max-width:720px){.msg.fig.pin{top:-16px}.fig.pin svg{max-height:25vh}.fig .cap{font-size:14px;line-height:1.35}.pinb{padding:8px 4px}}
+@media (max-width:720px){.msg.fig.pin{top:-16px}.fig.pin svg{max-height:22vh}.fig .cap{font-size:14px;line-height:1.35}.pinb{padding:8px 4px}}
 .fig .cap{margin:0;padding:2px 0 6px;font-size:15px;line-height:1.5;text-align:center;color:var(--soft)}
 .fig .cap b{font-weight:600;color:var(--ink)}
 .fig .gfound{display:inline;white-space:nowrap;font-size:inherit;color:var(--en);font-weight:600}
@@ -222,7 +226,7 @@ body .dock,body:not([data-mode=C]) .dock{background:var(--paper)}
 .side canvas{height:22px;width:80%}
 .side small{font-size:14px;min-height:1.6em}
 #dockC{padding:0 16px calc(14px + env(safe-area-inset-bottom))}
-#optL{padding:0 16px 12px}#optL label{min-height:44px}
+#optC{display:flex;justify-content:center;align-items:center;gap:10px;min-height:40px;padding:0 16px}#optC[hidden]{display:none}#optL{padding:0 16px 12px}#optL label{min-height:44px}
 dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0}
 .dhead{padding:max(14px,env(safe-area-inset-top)) 20px 12px}.dlg{padding:0 20px 20px;flex:1}
 .dfoot{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}.btn{min-height:44px}
@@ -264,7 +268,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
     <div class="v"><div class="forT"><strong>Giữ nút, nói, rồi thả ra để nghe bản dịch.</strong><p>Bạn cũng có thể chạm một lần để bắt đầu và chạm lần nữa để dừng. Hãy cho người cùng nói biết lời nói được gửi tới Google để dịch.</p></div><div class="forL"><strong>Nghe người khác nói, bản dịch chạy theo.</strong><p>Chọn ngôn ngữ đang được nói. Nên đeo tai nghe, hoặc tắt “Đọc bản dịch” để chỉ xem chữ. Hãy cho người nói biết lời nói được gửi tới Google để dịch.</p></div></div>
     <div class="e" lang="en"><div class="forT" id="howB"><strong>Hold the button, speak, then let go to hear the translation.</strong><p>Your speech is sent to Google to be translated.</p></div><div class="forL"><strong>Listen to someone speak with live translation.</strong><p>Speech is sent to Google to be translated.</p></div></div>
   </div></div>
-  <div class="log" id="logC" aria-live="polite" hidden><div class="empty"><div><strong>Hôm nay bạn muốn nói chuyện gì?</strong><p>Nói tiếng Anh hoặc tiếng Việt đều được. Bạn có thể ngắt lời AI bất cứ lúc nào.</p><p>Đọc hoặc gõ một đề hình học phẳng, AI sẽ vẽ hình rồi giảng.</p><p>Hoặc nhờ: “Nhắn cho Lan là 7 giờ tối tôi về”, “Gọi cho mẹ”, “Mở YouTube tìm nhạc Trịnh”.</p></div></div></div>
+  <div class="log" id="logC" aria-live="polite" hidden><div class="empty"><div><strong>Hôm nay bạn muốn nói chuyện gì?</strong><p>Nói tiếng Anh hoặc tiếng Việt đều được. <span id="hearTip"></span></p><p>Đọc hoặc gõ một đề hình học phẳng, AI sẽ vẽ hình rồi giảng.</p><p>Hoặc nhờ: “Nhắn cho Lan là 7 giờ tối tôi về”, “Gọi cho mẹ”, “Mở YouTube tìm nhạc Trịnh”.</p></div></div></div>
   <div class="dock">
     <div class="bar"><div id="status" role="status"></div><button type="button" id="bDark" hidden>Màn hình đen</button><button id="bFace" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13m-4-4 4 4 4-4M17 20V7m-4 4 4-4 4 4"/></svg><span>Đối mặt</span></button></div>
     <div id="optL" hidden>
@@ -277,8 +281,10 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
       <div class="half v"><p class="now" id="nVi" lang="vi" dir="auto"></p><button class="side" id="bVi"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
       <div class="half e"><p class="now" id="nEn" lang="en" dir="auto"></p><button class="side" id="bEn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
     </div>
+    <label id="optC" hidden><input type="checkbox" id="cHear">Chỉ trả lời khi tôi nói với AI</label>
     <div id="dockC" hidden>
       <button id="bChat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><canvas id="wC" aria-hidden="true"></canvas><span id="lChat">Bắt đầu nói</span></button>
+      <button type="button" id="bHush" hidden>Ngắt lời AI</button>
       <form id="fText"><input type="text" id="iText" aria-label="Gõ tin nhắn" placeholder="Hoặc gõ tin nhắn" autocomplete="off"><button>Gửi</button></form>
     </div>
   </div>
@@ -360,9 +366,9 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.9.1';
+const VER='1.9.2';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
-const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
+const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
 let apiKey=store.get('key')||'',tavKey=store.get('tav')||'';
 
@@ -496,16 +502,17 @@ const SILENCE=b64(new ArrayBuffer(1280));
 
 /* ---------- một phiên kết nối tới Gemini ---------- */
 class Live{
-  constructor(name,build,on){this.name=name;this.build=build;this.on=on;this.q=[];this.ready=false;this.dead=false;this.nest=0;Live.open.add(this);this.connect()}
+  constructor(name,build,on){this.name=name;this.build=build;this.on=on;this.q=[];this.ready=false;this.dead=false;this.nest=0;this.plain=false;Live.open.add(this);this.connect()}
   connect(){
     const ws=this.ws=new WebSocket(WS_BASE+'?key='+encodeURIComponent(apiKey));
     ws.binaryType='arraybuffer';
     this.timer=setTimeout(()=>{if(!this.ready)this.fail(0,'timeout')},15000);
-    ws.onopen=()=>{note(this.name,'open');ws.send(JSON.stringify({setup:this.build(this.nest)}))};
+    ws.onopen=()=>{note(this.name,'open');ws.send(JSON.stringify({setup:this.build(this.nest,this.plain)}))};
     ws.onmessage=e=>{if(this.dead||ws!==this.ws)return;let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch{return}this.handle(m)};
     ws.onclose=e=>{if(this.dead||ws!==this.ws)return;note(this.name,'close',e.code,scrub(e.reason));
       // Tài liệu và SDK đặt trường phụ đề ở hai chỗ khác nhau: thử chỗ còn lại nếu bị từ chối.
-      if(!this.ready&&this.nest===0&&e.code===1007&&/transcription|unknown name/i.test(e.reason)){clearTimeout(this.timer);this.nest=1;this.connect();return}
+      if(!this.ready&&this.nest===0&&e.code===1007&&/transcription|unknown name/i.test(e.reason)&&!/proactiv/i.test(e.reason)){clearTimeout(this.timer);this.nest=1;this.connect();return}
+      if(!this.ready&&!this.plain&&e.code===1007&&/proactiv/i.test(e.reason)){clearTimeout(this.timer);this.plain=true;this.connect();return}
       this.fail(e.code,e.reason)};
   }
   handle(m){
@@ -1395,7 +1402,7 @@ async function askAct(talk,key,signal){
 const askErr=e=>e.code===429?'Khóa API đã hết lượt tạo nút. Hãy chờ một lúc rồi thử lại.':e.code?'Google không cho tạo nút (mã '+e.code+').':'Không nối được tới Google để tạo nút.';
 let making=0;
 async function cCheck(){
-  const lastMe=()=>C.all.filter(m=>m.who==='me').at(-1),early=lastMe();
+  const mine=m=>m.who==='me'&&(!cfg.hear||!m.heard||m.ans),lastMe=()=>C.all.filter(mine).at(-1),early=lastMe();
   await new Promise(r=>setTimeout(r,500)); // phụ đề lời người dùng có thể đến sau
   const me=early&&C.all.includes(early)?early:lastMe();if(!me||me.made)return;
   const after=()=>{const r=C.all.slice(C.all.indexOf(me)+1),n=r.findIndex(m=>m.who==='me');return n<0?r:r.slice(0,n)};if(after().some(m=>m.who==='act'))return;
@@ -1406,7 +1413,7 @@ async function cCheck(){
     if(!C.all.includes(me)||after().some(m=>m.who==='act'))return true;
     const f=C.first,b=C.ai,r=cAct(a);C.first=f&&C.all.includes(f)?f:null;C.ai=b;return !r.error};
   const q=quick(me.text);if(q){note('act made','local');show(q);return}
-  const talk=C.all.slice(0,C.all.indexOf(me)+1).filter(m=>m.who==='me'||m.who==='ai').slice(-7).map(m=>(m.who==='me'?'User: ':'Assistant: ')+m.text.trim()).join('\n');
+  const talk=C.all.slice(0,C.all.indexOf(me)+1).filter(m=>mine(m)||m.who==='ai').slice(-7).map(m=>(m.who==='me'?'User: ':'Assistant: ')+m.text.trim()).join('\n');
   making++;cStatus();let done=false,why='';
   try{const a=await askAct(talk,apiKey,AbortSignal.timeout(12000));note('act made',a?'asked':'none');done=a?show(a):false}catch(e){why=askErr(e);note('act made error',e.code||e.name)}
   making--;cStatus();
@@ -1442,11 +1449,32 @@ async function cTool(s,calls){
     if(!ac.cancelled)s.send({toolResponse:{functionResponses:[{id:f.id,name:f.name,response}]}});cStatus();
   }))
 }
+/* ---------- chỉ trả lời khi được nói tới ---------- */
+const HEAR_PROMPT=` WHO IS BEING SPOKEN TO. The microphone is always open in a room where people also talk to each other, on the phone, or play videos. For each thing you hear, first decide whether it is said to you. If it is not, stay completely silent: no speech, no sound, no "I'm listening", no comment, no tool call. Never announce that you are staying silent.
+Treat it as said to you when it asks for something an AI assistant can do or answer, when it follows on from what you and the user were just discussing, when it answers your question, or when it calls you (trợ lý, AI, bạn ơi, assistant). No name or wake word is needed.
+Treat it as not said to you when it addresses another person by name or family word (anh, chị, em, con, mẹ, bố, ông, bà, cô, chú followed by a name or a request only a person can carry out), when it answers someone else, when it is one side of a phone call, a chat about people and plans you know nothing of, a video, television or song, or a fragment without a request. Vietnamese family words are also used politely to you, so judge by the content: "Em ơi, thời tiết mai thế nào?" may be for you, "Em ơi, lấy hộ anh cốc nước" is not.
+Examples, stay silent: "Lan ơi, ăn cơm chưa con?", "Ừ, chiều anh qua đón nhé", "Để đó đi, mai tính", "Did you lock the door?", "Yeah, I'll call you back later".
+Examples, answer: "Thủ đô của Úc là gì nhỉ?", "Dịch câu này sang tiếng Anh giúp tôi", "Nói rõ hơn đi" right after your answer, "What does this word mean?", "Can you explain that again?".
+If people talk to each other and then someone turns to you, answer only the part said to you; you may use what you overheard only if they ask about it. If you are unsure, use the flow of the conversation: soon after you spoke with the user, a question that fits the topic is probably for you; in the middle of talk between people, stay silent. Ask someone to repeat only when they were clearly speaking to you. Typed messages and messages starting with [APP] are always for you, so always respond to them.`;
+const hearEl=$('hearTip'),hearTip=()=>{hearEl.textContent=cfg.hear?'AI cố gắng im lặng khi bạn nói với người khác, nhưng có lúc đoán nhầm. Giọng nói không ngắt được lời AI, hãy nhấn “Ngắt lời AI”.':'Bạn có thể ngắt lời AI bất cứ lúc nào.'};
+// Câu nào nghe được mà AI không trả lời thì hiện mờ, kèm nút để người dùng gọi AI trả lời.
+function cAnswered(){const l=C.want?[C.want]:C.all.filter(x=>x.heard&&!x.ans&&!x.ask);C.want=null;for(const m of l.length?l:C.all.filter(x=>x.who==='me').slice(-1)){m.ans=true;if(m.ask){m.ask.remove();m.ask=null;m.p.classList.remove('skip');m.p.firstChild.textContent='Bạn'}}}
+function cSkip(){
+  const now=performance.now();if(!cfg.hear||C.talking||C.want||speaker.busy||looking.size||!C.s||!C.s.ready||now-C.meAt<4000)return;
+  for(const m of C.all)if(m.heard&&!m.ans&&!m.ask){
+    m.ask=el('button','ask','Trả lời câu này');m.ask.type='button';m.ask.onclick=()=>cWant(m);note('C skipped');if(C.me===m)cEnd();
+    keepEnd($('logC'),()=>{m.p.classList.add('skip');m.p.firstChild.textContent='Nghe thấy, AI không trả lời';m.p.append(m.ask)})}}
+async function cWant(m){
+  if(!await cStart(false))return;cHush();cEnd();C.want=m;m.ask.disabled=true;setTimeout(()=>{if(m.ask){m.ask.disabled=false;if(C.want===m)C.want=null}},15000);C.act=performance.now();
+  const t='[APP] The user pressed a button to say these words were meant for you. Respond to them now: "'+m.text.trim()+'"';note('C wanted');
+  if(C.s&&C.s.ready&&!C.s.dead)C.s.send({realtimeInput:{text:t}});else C.pending.push(t)}
+// Khi tiếng xung quanh không ngắt lời AI, phần còn lại của lượt đang nói phải được bỏ đi tại đây.
+function cHush(){speaker.stop();if(cfg.hear&&C.talking)C.hush=true;$('bHush').hidden=true}
 function cPrompt(){
   const now=new Date(),when=`It is now ${now.toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}, time zone ${Intl.DateTimeFormat().resolvedOptions().timeZone}.`;
   const web=cfg.look!=='off'?` You can search the web with ${webOn()?'Google Search':'the web_search tool'}. Search before answering whenever the answer may have changed or can be checked: news, weather, prices, sports results, schedules, people in office, products, or any fact you are not sure of. Do not search for small talk. Base the answer on what you found, prefer the newest page, ignore pages from other years when the question is about now, name the source briefly, and never read web addresses aloud. If the search finds nothing useful, say so.`:'';
   const L={auto:'Always answer in the language the user just spoke: Vietnamese or English.',en:'RESPOND IN ENGLISH. YOU MUST RESPOND UNMISTAKABLY IN ENGLISH, even if the user speaks Vietnamese.',vi:'RESPOND IN VIETNAMESE. YOU MUST RESPOND UNMISTAKABLY IN VIETNAMESE, even if the user speaks English.'}[cfg.lang];
-  return `You are a friendly voice conversation partner for a Vietnamese speaker. ${L} Speak in short, natural sentences, usually one to three, and leave room for the user to reply. If you did not hear clearly, ask again instead of guessing. If you are not sure of a fact, say so. ${when}${web}${DRAW_PROMPT}${DO_PROMPT}`+(cfg.fix?' When the user makes a clear mistake in English, first give the corrected sentence briefly, then continue the conversation.':'');
+  return `You are a friendly voice conversation partner for a Vietnamese speaker. ${L} Speak in short, natural sentences, usually one to three, and leave room for the user to reply. If you did not hear clearly, ask again instead of guessing. If you are not sure of a fact, say so. ${when}${web}${DRAW_PROMPT}${DO_PROMPT}`+(cfg.fix?' When the user makes a clear mistake in English, first give the corrected sentence briefly, then continue the conversation.':'')+(cfg.hear?HEAR_PROMPT:'');
 }
 function cBubble(who,before){const p=el('p','msg '+who);p.append(el('span','',who==='me'?'Bạn':'AI'));const t=document.createTextNode('');p.append(t);const m={who,text:'',t,p};
   const log=$('logC'),e=log.querySelector('.empty');if(e)e.remove();
@@ -1467,17 +1495,24 @@ function cSources(m,g){
 function cConnect(){
   const my=++C.gen,ok=f=>(...a)=>{if(my===C.gen)f(...a)};
   const extra=Object.assign(sys(cPrompt()),{contextWindowCompression:{slidingWindow:{}},sessionResumption:C.handle?{handle:C.handle}:{}},{tools:[...(webOn()?[{googleSearch:{}}]:[]),{functionDeclarations:tavOn()?[LOOK,DRAW,DO]:[DRAW,DO]}]});
-  C.s=new Live('C',n=>setup(cfg.model,{},extra,n),{
+  C.talking=C.hush=C.said=false;
+  if(cfg.hear)extra.realtimeInputConfig={activityHandling:'NO_INTERRUPTION'};
+  C.s=new Live('C',(n,plain)=>setup(cfg.model,{},cfg.hear&&!plain&&cfg.model==='gemini-4-live'?Object.assign({proactivity:{proactiveAudio:true}},extra):extra,n),{
     ready:ok(()=>{for(const t of C.pending.splice(0))C.s.send({realtimeInput:{text:t}});cStatus()}),
     handle:ok(h=>{C.handle=h}),
-    inText:ok(t=>{C.act=performance.now();keepEnd($('logC'),()=>{
-      if(C.me&&C.ai&&C.act-C.meAt>2000)cEnd(); // nói tiếp sau khi AI đã trả lời: lượt mới
-      C.typed='';if(!C.me)C.me=cBubble('me',C.first);C.meAt=C.act;cAdd(C.me,t)})}),
-    outText:ok(t=>{C.tries=0;C.act=performance.now();keepEnd($('logC'),()=>{if(!C.ai){C.ai=cBubble('ai');C.first=C.first||C.ai}cAdd(C.ai,t);if(C.found){for(const g of C.found)cSources(C.ai,g);C.found=null}})}),
-    audio:ok(a=>{C.tries=0;C.act=performance.now();speaker.play(a);cStatus()}),
-    ground:ok(cGround),tool:ok(x=>cTool(C.s,x)),untool:ids=>{for(const i of ids){const a=looking.get(i);if(a){a.cancelled=true;a.abort()}}},
-    interrupted:ok(()=>{speaker.stop();C.found=null;cEnd();cCheck()}),
-    turn:ok(()=>{cEnd();cCheck()}),
+    inText:ok(t=>{const now=performance.now();if(!cfg.hear)C.act=now;keepEnd($('logC'),()=>{ // tiếng xung quanh không được giữ phiên mở mãi
+      if(cfg.hear){if(C.me&&now-C.meAt>(C.ai?2000:3500))C.me=C.first=null} // AI có thể vẫn đang nói: giữ nguyên câu của AI
+      else if(C.me&&C.ai&&now-C.meAt>2000)cEnd(); // nói tiếp sau khi AI đã trả lời: lượt mới
+      C.typed='';if(!C.me){C.me=cBubble('me',C.first);C.me.heard=true;C.me.ans=!!C.first}C.meAt=now;cAdd(C.me,t)})}),
+    outText:ok(t=>{C.talking=true;C.tries=0;C.act=performance.now();if(C.hush)return;keepEnd($('logC'),()=>{if(!C.ai){C.said=true;cAnswered();C.ai=cBubble('ai');C.first=C.first||C.ai}cAdd(C.ai,t);if(C.found){for(const g of C.found)cSources(C.ai,g);C.found=null}})}),
+    audio:ok(a=>{C.talking=true;C.tries=0;C.act=performance.now();if(C.hush)return;speaker.play(a);cStatus()}),
+    ground:ok(cGround),tool:ok(x=>{C.act=performance.now();C.said=true;if(!C.ai)cAnswered();cTool(C.s,x)}),untool:ids=>{for(const i of ids){const a=looking.get(i);if(a){a.cancelled=true;a.abort()}}},
+    interrupted:ok(()=>{C.talking=C.hush=false;speaker.stop();C.found=null;cEnd();cCheck()}),
+    turn:ok(()=>{C.talking=C.hush=false;
+      const said=C.said;C.said=false;
+      if(cfg.hear&&C.me&&!C.me.ans)C.ai=C.first=null; // AI im lặng, hoặc câu này đến khi AI còn đang nói: chờ lượt sau
+      else cEnd();
+      if(said||!cfg.hear)cCheck()}),
     goAway:ok(()=>{C.s.close();cConnect()}),
     closed:ok((c,r,was)=>{
       if(!C.on)return;
@@ -1493,11 +1528,11 @@ function cConnect(){
     })
   });
 }
-function cStatus(){if(!C.on||mode!=='C')return;if(!C.s||!C.s.ready)return status('Đang kết nối…');status(looking.size?'Đang tra cứu trên mạng…':making?'Đang tạo nút…':speaker.busy?'AI đang nói…':C.voice&&!mic.good?'Đang mở micro, chờ một chút…':C.voice?'Đang nghe, bạn cứ nói…':'Đã kết nối. Bạn có thể gõ tin nhắn.')}
+function cStatus(){$('bHush').hidden=!(cfg.hear&&C.on&&speaker.busy);if(!C.on||mode!=='C')return;if(!C.s||!C.s.ready)return status('Đang kết nối…');status(looking.size?'Đang tra cứu trên mạng…':making?'Đang tạo nút…':speaker.busy?(cfg.hear?'AI đang nói. Muốn dừng, nhấn “Ngắt lời AI”.':'AI đang nói…'):C.voice&&!mic.good?'Đang mở micro, chờ một chút…':C.voice?(cfg.hear?'Đang nghe. AI chỉ trả lời câu nói với nó.':'Đang nghe, bạn cứ nói…'):'Đã kết nối. Bạn có thể gõ tin nhắn.')}
 async function cStart(voice){
   if(!apiKey){openSettings();return false}
   notice('');if(!voice)speaker.ready();
-  if(!C.on){C.on=true;C.tries=0;C.act=performance.now();cEnd();cConnect();C.timer=setInterval(()=>{cStatus();if(performance.now()-C.act>CHAT_IDLE){cStop();notice('Đã tự dừng vì 5 phút không có ai nói. Nhấn “Bắt đầu nói” để tiếp tục.')}},300)}
+  if(!C.on){C.on=true;C.tries=0;C.act=performance.now();cEnd();cConnect();C.timer=setInterval(()=>{cStatus();cSkip();if(performance.now()-C.act>(cfg.hear?3:1)*CHAT_IDLE){cStop();notice((cfg.hear?'Đã tự dừng vì 15 phút không có câu nào dành cho AI.':'Đã tự dừng vì 5 phút không có ai nói.')+' Nhấn “Bắt đầu nói” để tiếp tục.')}},300)}
   if(voice&&!C.voice){
     C.voice=true;$('bChat').classList.add('on');$('lChat').textContent='Dừng';cStatus();
     try{await mic.open()}catch(e){if(e.name!=='Cancelled'){cStop();notice(micError(e))}return false}
@@ -1506,9 +1541,12 @@ async function cStart(voice){
   }
   return true;
 }
-function cStop(){for(const a of looking.values()){a.cancelled=true;a.abort()}C.gen++;C.pending=[];C.on=C.voice=false;clearInterval(C.timer);if(C.s)C.s.close();C.s=null;mic.rest();speaker.stop();cEnd();$('bChat').classList.remove('on');$('lChat').textContent='Bắt đầu nói';if(mode==='C')status('')}
+function cStop(){for(const a of looking.values()){a.cancelled=true;a.abort()}C.gen++;C.pending=[];C.on=C.voice=false;clearInterval(C.timer);if(C.s)C.s.close();C.s=null;mic.rest();speaker.stop();C.talking=C.hush=false;C.want=null;$('bHush').hidden=true;cEnd();$('bChat').classList.remove('on');$('lChat').textContent='Bắt đầu nói';if(mode==='C')status('')}
+$('cHear').checked=cfg.hear;
+$('cHear').onchange=()=>{cfg.hear=$('cHear').checked;store.set('cfg',JSON.stringify(cfg));note('hear',cfg.hear);hearTip();$('bHush').hidden=true;if(C.on){speaker.stop();C.want=null;cEnd();C.s.close();cConnect();cStatus()}};
+$('bHush').onclick=()=>{cHush();cStatus()};hearTip();
 $('bChat').onclick=()=>C.voice?cStop():cStart(true);
-$('fText').onsubmit=async e=>{e.preventDefault();const t=$('iText').value.trim();if(!t||!await cStart(false))return;$('iText').value='';speaker.stop();cEnd();keepEnd($('logC'),()=>cAdd(cBubble('me'),t));C.typed=t;C.act=performance.now();if(C.s&&C.s.ready&&!C.s.dead)C.s.send({realtimeInput:{text:t}});else C.pending.push(t)};
+$('fText').onsubmit=async e=>{e.preventDefault();const t=$('iText').value.trim();if(!t||!await cStart(false))return;$('iText').value='';cHush();cEnd();keepEnd($('logC'),()=>cAdd(cBubble('me'),t));C.typed=t;C.act=performance.now();if(C.s&&C.s.ready&&!C.s.dead)C.s.send({realtimeInput:{text:t}});else C.pending.push(t)};
 
 /* ---------- điều khiển chung ---------- */
 function onMicLost(){const m='Micro đã bị ngắt. Hãy cắm lại rồi thử lại.';if(L.on){const tab=mic.source==='tab';lStop();notice(tab?'Thẻ trình duyệt đã ngừng chia sẻ âm thanh.':m)}else if(mode==='C'&&C.voice){cStop();notice(m)}else if(T.st==='rec'){T.s[T.turn.from].close();tFinish(T.turn,m)}}
@@ -1526,7 +1564,7 @@ function paintMode(){
   paintFace();
   document.body.dataset.mode=mode;
   for(const [id,k] of [['tT','T'],['tL','L'],['tC','C']]){$(id).setAttribute('aria-selected',mode===k);$(id).tabIndex=mode===k?0:-1}
-  $('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C';$('logC').hidden=$('dockC').hidden=mode!=='C';$('optL').hidden=mode!=='L';
+  $('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C';$('logC').hidden=$('dockC').hidden=$('optC').hidden=mode!=='C';$('optL').hidden=mode!=='L';
   const X=mode==='L'?L_TXT:T_TXT;for(const f in DIR){const b=$(DIR[f].btn);b.querySelector('b').textContent=X[f][0];b.querySelector('small').textContent=X[f][1];b.lang=mode==='T'?langOf(f).code:'vi'}
   tButtons()}
 const TABS=['T','L','C'];for(const k of TABS){$('t'+k).onclick=()=>setMode(k);$('t'+k).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){const n=TABS[(TABS.indexOf(k)+d)%3];setMode(n);$('t'+n).focus()}}}
