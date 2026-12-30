@@ -39,7 +39,7 @@ sub('</style>\n</head>', part('camera.css') + part('look.css') + (part('ios.css'
 CAM = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.300"/>'
 sub('  <button role="tab" id="tC"', '  <button role="tab" id="tS" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + CAM + '</svg></i>Camera</button>\n  <button role="tab" id="tC"')
 sub('  <div class="dock">', part('camera.html') + '  <div class="dock">')
-sub("const VER='1.9.4';", "const VER='1.1.1';" if IOS else "const VER='1.1.0';")
+sub("const VER='1.9.5';", "const VER='1.1.1';")
 sub("'use strict';\n", "'use strict';\n" + (part('shim-ios.js') if IOS else '') + part('shim.js'))
 sub("loud:/iP(hone|ad|od)/.test(navigator.userAgent)", 'loud:true')
 sub("addModule('cap.js').catch(e=>", "addModule('cap.js').catch(()=>fetchCap()).catch(e=>")

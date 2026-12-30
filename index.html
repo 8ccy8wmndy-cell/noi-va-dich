@@ -357,6 +357,23 @@ nav.tabs button[aria-selected=true]{background:var(--vi-wash)}}
 /* iPhone trong Safari chỉ còn chừng 550 đến 780px chiều cao */
 @media (max-width:720px) and (max-height:780px){.lotus{width:min(130px,17vh);margin-bottom:8px}#logT .empty{gap:10px}#logT .empty .v strong{font-size:21px}#logT .empty .v p{font-size:14.5px;line-height:1.5;margin-top:5px}#logT .empty .e{padding:9px 16px}.side{min-height:124px;padding:8px 6px}body:not([data-mode=T]) .bar{min-height:30px}}
 @media (max-width:720px) and (max-height:620px){.lotus{display:none}#logT .empty .v strong{font-size:19px}#logT .empty .v,#logT .empty .e{padding-block:6px}.side{min-height:104px}.side .mic,.side.on .mic{width:38px;height:38px}.side .mic svg{width:32px;height:32px}#pickT{margin-bottom:8px}#pickT select{min-height:44px}.face .half .side{min-height:72px}}
+/* nút nói hình tròn (1.9.5): vòng tròn màu, chữ ở dưới; --d là đường kính */
+:root{--d:104px}
+#bVi,#bEn,#bVi.on,#bEn.on,.face #bVi,.face #bEn{background:none;border-radius:28px;color:var(--ink)}.side.on,.face .side.on{transform:none}
+.side{min-height:0;gap:3px;padding:6px 4px 4px}.side small,.side.on small{color:var(--soft)}
+.side .mic,.side.on .mic{grid-area:1/1;width:var(--d);height:var(--d);margin-bottom:10px;border-radius:50%;color:var(--on);transition:transform .16s,background-color .18s,box-shadow .18s}
+.side .mic svg{width:calc(var(--d)*.42);height:calc(var(--d)*.42)}
+#bVi .mic{background:var(--vi);color:var(--on)}#bEn .mic{background:var(--en);color:var(--on)}
+#bVi.on .mic{background:var(--vi-deep);color:var(--on);transform:scale(1.04);box-shadow:0 0 0 7px color-mix(in srgb,var(--vi) 26%,transparent)}#bEn.on .mic{background:var(--en-deep);color:var(--on);transform:scale(1.04);box-shadow:0 0 0 7px color-mix(in srgb,var(--en) 26%,transparent)}
+.side canvas,.face .side canvas{grid-area:1/1;z-index:1;align-self:center;justify-self:center;width:calc(var(--d)*.62);height:calc(var(--d)*.26);margin-bottom:10px;color:var(--on)}.side small{text-wrap:balance}
+.side .mic svg{transition:transform .16s}.side.on .mic svg{transform:translateY(-34%) scale(.72)}.side.on canvas{transform:translateY(calc(var(--d)*.21))}
+@media (hover:hover){#bVi:hover:not(:disabled,.on),#bEn:hover:not(:disabled,.on){background:none}#bVi:hover:not(:disabled,.on) .mic{background:color-mix(in srgb,var(--vi) 82%,var(--vi-deep))}#bEn:hover:not(:disabled,.on) .mic{background:color-mix(in srgb,var(--en) 70%,var(--en-deep))}}
+.side:focus-visible{outline-offset:0}
+#dockT{padding-bottom:8px}
+@media (min-width:721px){:root{--d:112px}#dockT{padding-bottom:18px}}
+@media (max-width:720px) and (max-height:780px){:root{--d:92px}}
+@media (max-width:720px) and (max-height:620px){:root{--d:70px}.side{gap:1px;padding-top:4px}}
+.face{--d:64px}.face .half .side{min-height:84px;gap:16px}.face .side .mic,.face .side.on .mic,.face .side canvas{margin-bottom:0}
 </style>
 </head>
 <body data-mode="T">
@@ -494,7 +511,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.9.4';
+const VER='1.9.5';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
