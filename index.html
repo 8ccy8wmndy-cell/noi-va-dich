@@ -106,6 +106,16 @@ body[data-mode=T] .forL,body[data-mode=L] .forT{display:none}
 .act .go:not([href]){opacity:.5}
 .act .more{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;margin-top:6px}
 .act .more a,.act .more button{border:0;background:none;color:var(--en);text-decoration:underline;text-underline-offset:3px;padding:10px 2px;font-size:15px;min-height:44px}
+/* lấy khóa Google từng bước */
+#kSteps{list-style:none;counter-reset:k;padding:0;margin:18px 0 0}
+#kSteps li{counter-increment:k;position:relative;padding:0 0 22px 46px}
+#kSteps li::before{content:counter(k);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--en-wash);color:var(--en-deep);font-weight:600}
+#kSteps b{display:block;font-size:18px;font-weight:600;line-height:1.4;padding-top:3px}
+#kSteps p{margin:4px 0 0}
+#kSteps .btn{display:grid;place-items:center;width:100%;margin-top:12px;min-height:50px;border-radius:99px;text-align:center;text-decoration:none;color:var(--ink);font-weight:600}
+#kSteps .btn.main{background:var(--en);border-color:var(--en);color:var(--on)}
+#hKey{outline:0}#kOut{white-space:pre-line}#kOut:empty{display:none}
+#dKey details{margin:14px 0}#dKey summary{min-height:44px;display:list-item;align-content:center}
 /* sổ liên lạc */
 #bookList{list-style:none;margin:10px 0 0;padding:0}
 #bookList li{border-top:1px solid var(--line)}
@@ -295,15 +305,12 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
 <div class="dlg">
   <div class="warn" id="inBox" role="alert" hidden></div>
   <h3>Khóa API của Google</h3>
-  <ol class="hint">
-    <li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> và đăng nhập tài khoản Google.</li>
-    <li>Tạo khóa API, rồi sao chép và dán vào ô dưới đây.</li>
-  </ol>
+  <div class="row"><button class="btn" id="bGuide">Lấy khóa mới, có hướng dẫn</button></div>
   <label for="iKey">Khóa API</label>
   <input type="password" id="iKey" autofocus autocomplete="off" spellcheck="false">
   <label class="chk"><input type="checkbox" id="cKeep"><span>Nhớ khóa trên điện thoại này<br><span class="hint">Chỉ bật trên điện thoại của riêng bạn. Nếu không bật, bạn dán lại khóa mỗi lần mở.</span></span></label>
   <div class="warn">Với khóa miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm và có thể cho người đọc duyệt. Đừng nói thông tin bí mật, nhạy cảm hoặc cá nhân. Việc công nên dùng khóa trả phí.</div>
-  <div class="row"><button class="btn" id="bTest">Kiểm tra khóa và micro</button><button class="btn" id="bForget">Xóa khóa</button><canvas id="wS" aria-hidden="true"></canvas></div>
+  <div class="row"><button class="btn" id="bTest">Kiểm tra khóa và micro</button><button class="btn" id="bCopy">Chép khóa</button><button class="btn" id="bForget">Xóa khóa</button><canvas id="wS" aria-hidden="true"></canvas></div>
   <p id="testOut" role="status"></p>
   <h3>Giọng nói</h3>
   <div class="two">
@@ -333,10 +340,30 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
   <label for="iTerms">Mỗi dòng một cặp, dạng: tiếng Việt = English. Chỉ dùng khi dịch Việt – Anh.</label>
   <textarea id="iTerms" rows="4" placeholder="càng đáp = landing gear"></textarea>
   <div id="addHome"><h3>Mở như một ứng dụng</h3>
-  <p class="hint">Trong Safari, nhấn nút Chia sẻ rồi chọn “Thêm vào MH chính”. Mở từ biểu tượng mới, bạn cần dán khóa thêm một lần.</p></div>
+  <p class="hint">Trong Safari, nhấn nút Chia sẻ rồi chọn “Thêm vào MH chính”. Mở từ biểu tượng mới, bạn có thể phải dán khóa thêm một lần: nhấn “Chép khóa” ở trên trước, rồi mở biểu tượng và nhấn “Dán khóa”.</p></div>
   <p class="hint" id="ver"></p>
 </div>
 <div class="dfoot"><button class="btn main" id="bOk">Lưu cài đặt</button><button class="btn" id="bCancel">Đóng, không lưu</button><button class="btn" id="bDiag">Lưu nhật ký kỹ thuật</button></div>
+</dialog>
+<dialog id="dKey" aria-labelledby="hKey">
+<div class="dhead"><h2 id="hKey" tabindex="-1" autofocus>Kết nối với Google</h2></div>
+<div class="dlg">
+  <div class="warn" id="kIn" hidden><span>Trang đang mở bên trong một ứng dụng khác, nơi Google thường chặn đăng nhập. Hãy chép địa chỉ rồi mở bằng Safari.</span><div class="row"><button class="btn" id="kUrl">Chép địa chỉ trang này</button></div></div>
+  <p>Phần mềm chạy bằng khóa Google của riêng bạn. Bạn chỉ làm việc này một lần. Khóa miễn phí không cần thẻ ngân hàng.</p>
+  <p id="kApp" hidden>Đã dùng phần mềm này trong Safari? Ở đó, mở Cài đặt, nhấn “Chép khóa”, rồi quay lại đây làm luôn bước 3.</p>
+  <ol id="kSteps">
+    <li><b>Mở trang khóa của Google</b><p class="hint">Đăng nhập Gmail của bạn. Nếu Google hỏi về điều khoản, hãy đọc rồi đồng ý.</p><a class="btn main" id="kOpen" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Mở trang của Google</a></li>
+    <li><b>Chép khóa</b><p class="hint">Nếu trong danh sách đã có khóa, hãy chép khóa đó. Nếu chưa có, nhấn “Create API key” để tạo, rồi chép. Khóa là một dãy dài, thường bắt đầu bằng AQ. hoặc AIza.</p></li>
+    <li><b>Quay lại đây và dán</b><p class="hint">Nếu iPhone hiện chữ “Dán”, hãy nhấn vào chữ đó. Phần mềm tự kiểm tra và lưu khóa.</p><button class="btn" id="kPaste">Dán khóa</button>
+      <div id="kBox" hidden><label for="kKey">Nhấn giữ vào ô này, rồi chọn Dán</label><input type="password" id="kKey" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p id="kOut" role="status"></p><button class="btn" id="kAgain" hidden>Kiểm tra lại khóa này</button></li>
+  </ol>
+  <label class="chk"><input type="checkbox" id="kKeep" checked><span>Nhớ khóa trên điện thoại này<br><span class="hint">Hãy bỏ chọn nếu đây không phải điện thoại của riêng bạn.</span></span></label>
+  <div class="warn">Với khóa miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm và có thể cho người đọc duyệt. Đừng nói thông tin bí mật, nhạy cảm hoặc cá nhân.</div>
+  <details class="hint"><summary>Google không cho mở trang hoặc tạo khóa?</summary><p>Hãy dùng Gmail cá nhân của người từ 18 tuổi. Tài khoản cơ quan hoặc trường học có thể bị người quản trị chặn. Nếu Google yêu cầu xác minh, hãy làm theo hướng dẫn trên trang đó rồi quay lại đây.</p></details>
+  <p class="hint">Đừng gửi khóa cho người khác. Ai có khóa cũng dùng được hạn mức của bạn.</p>
+</div>
+<div class="dfoot"><button class="btn" id="kLater">Để sau</button></div>
 </dialog>
 <dialog id="dBook" aria-labelledby="hBook">
 <div class="dhead"><h2 id="hBook">Sổ liên lạc</h2></div>
@@ -366,7 +393,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.9.2';
+const VER='1.9.3';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
@@ -703,7 +730,7 @@ function tButtons(){for(const f in DIR){const b=$(DIR[f].btn),on=mode==='L'?L.on
 async function tStart(from){
   if(mode==='L')return lToggle(from);
   if(T.st==='rec')return;
-  if(!apiKey){openSettings();return}
+  if(!apiKey){openKey();return}
   notice('');speaker.ready();speaker.stop();clearInterval(T.timer);clearTimeout(T.idle);
   if(T.st==='wait')tFinish(T.turn);
   for(const k in T.s)T.s[k].close(); // mỗi lượt một phiên riêng, để bản dịch đến muộn không lẫn vào lượt mới
@@ -790,7 +817,7 @@ function lConnect(){
 }
 async function lToggle(from){
   if(L.on){const same=L.from===from;lStop();if(same)return}
-  if(!apiKey){openSettings();return}
+  if(!apiKey){openKey();return}
   notice('');speaker.ready();speaker.stop();mic.rest();
   L.on=true;L.from=from;L.u=null;L.tries=0;L.act=performance.now();tButtons();status(mic.source==='tab'?'Hãy chọn thẻ đang phát…':'Đang mở micro…');
   const run=L.run=(L.run||0)+1;
@@ -1530,7 +1557,7 @@ function cConnect(){
 }
 function cStatus(){$('bHush').hidden=!(cfg.hear&&C.on&&speaker.busy);if(!C.on||mode!=='C')return;if(!C.s||!C.s.ready)return status('Đang kết nối…');status(looking.size?'Đang tra cứu trên mạng…':making?'Đang tạo nút…':speaker.busy?(cfg.hear?'AI đang nói. Muốn dừng, nhấn “Ngắt lời AI”.':'AI đang nói…'):C.voice&&!mic.good?'Đang mở micro, chờ một chút…':C.voice?(cfg.hear?'Đang nghe. AI chỉ trả lời câu nói với nó.':'Đang nghe, bạn cứ nói…'):'Đã kết nối. Bạn có thể gõ tin nhắn.')}
 async function cStart(voice){
-  if(!apiKey){openSettings();return false}
+  if(!apiKey){openKey();return false}
   notice('');if(!voice)speaker.ready();
   if(!C.on){C.on=true;C.tries=0;C.act=performance.now();cEnd();cConnect();C.timer=setInterval(()=>{cStatus();cSkip();if(performance.now()-C.act>(cfg.hear?3:1)*CHAT_IDLE){cStop();notice((cfg.hear?'Đã tự dừng vì 15 phút không có câu nào dành cho AI.':'Đã tự dừng vì 5 phút không có ai nói.')+' Nhấn “Bắt đầu nói” để tiếp tục.')}},300)}
   if(voice&&!C.voice){
@@ -1592,7 +1619,7 @@ $('iKey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('bOk').click()}
 $('dlg').addEventListener('close',()=>{if($('bTest').disabled){testNo++;$('bTest').disabled=false;if(!saved)apiKey=opened}saved=false;mic.rest()});
 $('bForget').onclick=()=>{apiKey=opened=tavKey='';$('iKey').value=$('iTav').value='';store.set('tav',null);$('cKeep').checked=false;store.set('key',null);$('testOut').textContent='Đã xóa khóa khỏi máy này.'};
 $('bDiag').onclick=()=>download('nhat-ky-'+stamp()+'.txt',navigator.userAgent+'\r\n'+diag.join('\r\n'));
-const probe=(name,build)=>new Promise(res=>{const s=new Live(name,build,{inText(){},outText(){},audio(){},ready(){s.close();res('')},closed:(c,r)=>res(explain(c,r))})});
+const probe=(name,build,raw)=>new Promise(res=>{const s=new Live(name,build,{inText(){},outText(){},audio(){},ready(){s.close();res('')},closed:(c,r)=>res(raw?{c,r:String(r||'')}:explain(c,r))})});
 let testNo=0;
 $('bTest').onclick=async()=>{
   const out=$('testOut'),my=++testNo,stale=()=>my!==testNo,keep=apiKey,key=$('iKey').value.trim();
@@ -1609,6 +1636,44 @@ $('bTest').onclick=async()=>{
   show('Hãy nói vài từ vào micro…');
   let m;try{await mic.open();if(stale())return;let pk=0;mic.onChunk=(_,r)=>{pk=Math.max(pk,r)};mic.failed='';for(let i=0;i<(APP?28:6);i++){await new Promise(r=>setTimeout(r,500));if(stale())return;if(i>=5&&pk>.0015||mic.failed)break}const cd=mic.failed||(APP?mic.code('t'):'');m=pk>.01?'Micro: hoạt động tốt.':pk>.0015?'Micro: tiếng rất nhỏ, hãy nói gần hơn.':'Micro: không có tiếng.';if(cd&&pk<=.01)m+=' Mã: '+cd}catch(e){if(stale())return;m='Micro: '+micError(e)}
   mic.rest();$('bTest').disabled=false;show(m)};
+/* ---------- lấy khóa Google từng bước ---------- */
+let keyNo=0,keyTry='',keyBusy=false;
+const KEY_URL=location.origin+location.pathname;
+// Google đổi dạng khóa trong năm 2026 (AIza… sang AQ.…), nên dãy liền đủ dài cũng được đem đi hỏi Google.
+const findKey=t=>{t=String(t||'').trim();const m=t.match(/(?:^|[^\w.-])(AIza[\w-]{35}(?![\w-])|AQ\.[\w.-]{20,})/);return m?m[1].replace(/\.+$/,''):/^[\w.-]{30,200}$/.test(t)?t:''};
+const copyText=async(b,t)=>{const old=b.dataset.t||(b.dataset.t=b.textContent);let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}b.textContent=ok?'Đã chép':'Không chép được';setTimeout(()=>{b.textContent=old},2500)};
+// Giữ bước đang làm và lời báo trong tầm mắt.
+const keySee=()=>requestAnimationFrame(()=>{if($('dKey').open)$('kPaste').closest('li').scrollIntoView({block:'end'})});
+new MutationObserver(()=>{if($('kOut').textContent)keySee()}).observe($('kOut'),{childList:true});
+function keyStep(back){if(back)keySee();$('kOpen').classList.toggle('main',!back);$('kPaste').classList.toggle('main',back)}
+function keyStop(){keyNo++;if(keyBusy){keyBusy=false;apiKey=opened}$('kPaste').disabled=$('kAgain').disabled=$('kKey').disabled=false}
+function openKey(){tQuit();lStop();cStop();mic.rest();opened=apiKey;keyTry='';$('kKey').value='';$('kBox').hidden=$('kAgain').hidden=true;$('kOut').textContent='';$('kApp').hidden=!APP||!!apiKey;if(!$('dKey').open)$('dKey').showModal();$('dKey').querySelector('.dlg').scrollTop=0;keyStep(!!store.get('gk'))}
+function keyWhy({c,r}){
+  if(/verif|denied access|restricted|suspended/i.test(r))return 'Google đang hạn chế tài khoản hoặc dự án của khóa này. Hãy mở lại trang của Google ở bước 1 để xem yêu cầu xác minh, hoặc dùng Gmail khác.';
+  if(/api key|api_key|unregistered|permission|denied/i.test(r))return 'Google không nhận khóa này. Có thể bạn chép thiếu. Hãy quay lại trang của Google, chép lại cả khóa rồi dán lần nữa.';
+  return explain(c,r).replace(/ trong Cài đặt\./,'.')}
+async function keyCheck(k){
+  const my=++keyNo,out=$('kOut');if(!keyBusy)opened=apiKey;keyTry=k;keyBusy=true;$('kAgain').hidden=true;$('kPaste').disabled=$('kKey').disabled=true;out.textContent='Đang hỏi Google xem khóa có dùng được không…';
+  apiKey=k; // dùng tạm; keyStop trả lại khóa cũ nếu không thành
+  const [a,b]=await Promise.all([probe('key-T',n=>setup(T_MODEL,{translationConfig:{targetLanguageCode:'en',echoTargetLanguage:false}},{},n),true),probe('key-C',n=>setup(cfg.model,{},{},n),true)]);
+  if(my!==keyNo)return;
+  if(a&&b){keyStop();note('key refused',a.c,b.c);out.textContent=boxed?PREVIEW:keyWhy(a);$('kAgain').hidden=false;return}
+  keyBusy=false;opened=k;keyStop();note('key ok');const keep=$('kKeep').checked;store.set('key',keep?k:null);store.set('gk',null);setNoWeb(false);C.handle=null;
+  $('iKey').value=k;$('cKeep').checked=keep;$('kKey').value='';$('dKey').close();
+  const say=a?'Đã kết nối, nhưng khóa này chưa dùng được phần Phiên dịch: '+explain(a.c,a.r):b?'Đã kết nối, nhưng khóa này chưa dùng được phần Trò chuyện: '+explain(b.c,b.r):'Đã kết nối với Google. Bạn dùng được ngay. Khi iPhone hỏi về micro, hãy chọn Cho phép.';notice(say);$('testOut').textContent=$('dlg').open?say:''}
+function keyGot(t){const k=findKey(t);if(k){keyCheck(k);return true}$('kOut').textContent='Nội dung vừa chép không phải khóa. Hãy chép lại khóa trên trang của Google rồi dán lần nữa.';return false}
+function keyBox(){$('kBox').hidden=false;$('kOut').textContent='Chưa đọc được nội dung đã chép. Hãy nhấn lại “Dán khóa” và chọn “Dán”, hoặc dán vào ô phía trên.'}
+$('kOpen').onclick=()=>{store.set('gk','1');setTimeout(()=>keyStep(true),600)};
+$('kPaste').onclick=async()=>{$('kAgain').hidden=true;const my=++keyNo;let t;try{t=await navigator.clipboard.readText()}catch(e){if(my===keyNo){note('paste',e.name);keyBox()}return}if(my===keyNo&&!keyGot(t))$('kBox').hidden=false};
+$('kKey').oninput=()=>{const t=$('kKey').value;if(findKey(t))keyGot(t)}; // dán là kiểm tra luôn
+$('kKey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();keyGot($('kKey').value)}};
+$('kAgain').onclick=()=>keyCheck(keyTry);
+$('kLater').onclick=()=>$('dKey').close();
+$('dKey').addEventListener('close',keyStop);
+$('kUrl').onclick=e=>copyText(e.currentTarget,KEY_URL);
+$('kIn').hidden=!IOS||APP||/Safari\//.test(navigator.userAgent)&&!/Zalo|FBA[NV]|Instagram|Line\//.test(navigator.userAgent);
+$('bGuide').onclick=()=>{if($('bTest').disabled){testNo++;$('bTest').disabled=false;apiKey=opened;$('testOut').textContent=''}openKey()};
+$('bCopy').onclick=e=>{const k=$('iKey').value.trim();if(k)copyText(e.currentTarget,k);else $('testOut').textContent='Hãy dán khóa API trước.'};
 addEventListener('pagehide',()=>{tQuit();lStop();cStop()});
 if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||IOS)$('lSrc').hidden=true;
 if(APP||navigator.standalone)$('addHome').hidden=true;
@@ -1616,7 +1681,7 @@ if(APP)$('cLoud').closest('label').hidden=true;
 $('ver').textContent='Phiên bản '+VER+(APP?', mở từ màn hình chính':', mở trong trình duyệt');note('ver',VER,APP?'app':'browser');
 paintMode();
 $('inBox').textContent=PREVIEW;$('inBox').hidden=!boxed;
-if(!apiKey||boxed)openSettings();
+if(boxed)openSettings();else if(!apiKey)openKey();
 </script>
 </body>
 </html>

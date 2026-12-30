@@ -106,6 +106,16 @@ body[data-mode=T] .forL,body[data-mode=L] .forT{display:none}
 .act .go:not([href]){opacity:.5}
 .act .more{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;margin-top:6px}
 .act .more a,.act .more button{border:0;background:none;color:var(--en);text-decoration:underline;text-underline-offset:3px;padding:10px 2px;font-size:15px;min-height:44px}
+/* lấy khóa Google từng bước */
+#kSteps{list-style:none;counter-reset:k;padding:0;margin:18px 0 0}
+#kSteps li{counter-increment:k;position:relative;padding:0 0 22px 46px}
+#kSteps li::before{content:counter(k);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--en-wash);color:var(--en-deep);font-weight:600}
+#kSteps b{display:block;font-size:18px;font-weight:600;line-height:1.4;padding-top:3px}
+#kSteps p{margin:4px 0 0}
+#kSteps .btn{display:grid;place-items:center;width:100%;margin-top:12px;min-height:50px;border-radius:99px;text-align:center;text-decoration:none;color:var(--ink);font-weight:600}
+#kSteps .btn.main{background:var(--en);border-color:var(--en);color:var(--on)}
+#hKey{outline:0}#kOut{white-space:pre-line}#kOut:empty{display:none}
+#dKey details{margin:14px 0}#dKey summary{min-height:44px;display:list-item;align-content:center}
 /* sổ liên lạc */
 #bookList{list-style:none;margin:10px 0 0;padding:0}
 #bookList li{border-top:1px solid var(--line)}
@@ -295,15 +305,12 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
 <div class="dlg">
   <div class="warn" id="inBox" role="alert" hidden></div>
   <h3>Google API key</h3>
-  <ol class="hint">
-    <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
-    <li>Create an API key, then copy it and paste it below.</li>
-  </ol>
+  <div class="row"><button class="btn" id="bGuide">Get a new key, step by step</button></div>
   <label for="iKey">API key</label>
   <input type="password" id="iKey" autofocus autocomplete="off" spellcheck="false">
   <label class="chk"><input type="checkbox" id="cKeep"><span>Remember the key on this phone<br><span class="hint">Turn this on only on your own phone. If it is off, you paste the key each time you open the app.</span></span></label>
   <div class="warn">With a free key, Google may use what you say to improve its products, and people may review it. Do not share confidential, sensitive or personal information. Use a paid key for work.</div>
-  <div class="row"><button class="btn" id="bTest">Test key and microphone</button><button class="btn" id="bForget">Delete key</button><canvas id="wS" aria-hidden="true"></canvas></div>
+  <div class="row"><button class="btn" id="bTest">Test key and microphone</button><button class="btn" id="bCopy">Copy key</button><button class="btn" id="bForget">Delete key</button><canvas id="wS" aria-hidden="true"></canvas></div>
   <p id="testOut" role="status"></p>
   <h3>Voice</h3>
   <div class="two">
@@ -333,10 +340,30 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
   <label for="iTerms">One pair per line: Vietnamese = English. Used only between Vietnamese and English.</label>
   <textarea id="iTerms" rows="4" placeholder="càng đáp = landing gear"></textarea>
   <div id="addHome"><h3>Open it like an app</h3>
-  <p class="hint">In Safari, tap Share, then “Add to Home Screen”. When you open it from the new icon, you need to paste the key once more.</p></div>
+  <p class="hint">In Safari, tap Share, then “Add to Home Screen”. The new icon may ask you to paste the key once more: tap “Copy key” above first, then open the icon and tap “Paste key”.</p></div>
   <p class="hint" id="ver"></p>
 </div>
 <div class="dfoot"><button class="btn main" id="bOk">Save settings</button><button class="btn" id="bCancel">Close without saving</button><button class="btn" id="bDiag">Save technical log</button></div>
+</dialog>
+<dialog id="dKey" aria-labelledby="hKey">
+<div class="dhead"><h2 id="hKey" tabindex="-1" autofocus>Connect to Google</h2></div>
+<div class="dlg">
+  <div class="warn" id="kIn" hidden><span>This page is open inside another app, where Google usually blocks sign-in. Copy the address and open it in Safari.</span><div class="row"><button class="btn" id="kUrl">Copy this page’s address</button></div></div>
+  <p>The app runs on your own Google key. You only do this once. A free key needs no bank card.</p>
+  <p id="kApp" hidden>Already using this app in Safari? Open Settings there, tap “Copy key”, then come back here and go straight to step 3.</p>
+  <ol id="kSteps">
+    <li><b>Open Google’s key page</b><p class="hint">Sign in with your Gmail. If Google shows its terms, read them and accept.</p><a class="btn main" id="kOpen" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Open Google’s page</a></li>
+    <li><b>Copy the key</b><p class="hint">If a key is already in the list, copy that one. If not, tap “Create API key”, then copy the new key. A key is a long string that usually starts with AQ. or AIza.</p></li>
+    <li><b>Come back here and paste</b><p class="hint">If the iPhone shows “Paste”, tap it. The app then checks and saves the key for you.</p><button class="btn" id="kPaste">Paste key</button>
+      <div id="kBox" hidden><label for="kKey">Press and hold this box, then choose Paste</label><input type="password" id="kKey" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p id="kOut" role="status"></p><button class="btn" id="kAgain" hidden>Check this key again</button></li>
+  </ol>
+  <label class="chk"><input type="checkbox" id="kKeep" checked><span>Remember the key on this phone<br><span class="hint">Turn this off if this is not your own phone.</span></span></label>
+  <div class="warn">With a free key, Google may use the content to improve its products and people may review it. Do not say anything secret, sensitive or personal.</div>
+  <details class="hint"><summary>Google won’t open the page or create a key?</summary><p>Use a personal Gmail belonging to someone aged 18 or over. Work and school accounts may be blocked by their administrator. If Google asks for verification, follow the steps on its page, then come back here.</p></details>
+  <p class="hint">Do not send your key to anyone. Whoever has it can use up your quota.</p>
+</div>
+<div class="dfoot"><button class="btn" id="kLater">Later</button></div>
 </dialog>
 <dialog id="dBook" aria-labelledby="hBook">
 <div class="dhead"><h2 id="hBook">Contacts</h2></div>
@@ -366,7 +393,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.9.2';
+const VER='1.9.3';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
@@ -703,7 +730,7 @@ function tButtons(){for(const f in DIR){const b=$(DIR[f].btn),on=mode==='L'?L.on
 async function tStart(from){
   if(mode==='L')return lToggle(from);
   if(T.st==='rec')return;
-  if(!apiKey){openSettings();return}
+  if(!apiKey){openKey();return}
   notice('');speaker.ready();speaker.stop();clearInterval(T.timer);clearTimeout(T.idle);
   if(T.st==='wait')tFinish(T.turn);
   for(const k in T.s)T.s[k].close(); // mỗi lượt một phiên riêng, để bản dịch đến muộn không lẫn vào lượt mới
@@ -790,7 +817,7 @@ function lConnect(){
 }
 async function lToggle(from){
   if(L.on){const same=L.from===from;lStop();if(same)return}
-  if(!apiKey){openSettings();return}
+  if(!apiKey){openKey();return}
   notice('');speaker.ready();speaker.stop();mic.rest();
   L.on=true;L.from=from;L.u=null;L.tries=0;L.act=performance.now();tButtons();status(mic.source==='tab'?'Choose the tab that is playing…':'Opening the microphone…');
   const run=L.run=(L.run||0)+1;
@@ -1530,7 +1557,7 @@ function cConnect(){
 }
 function cStatus(){$('bHush').hidden=!(cfg.hear&&C.on&&speaker.busy);if(!C.on||mode!=='C')return;if(!C.s||!C.s.ready)return status('Connecting…');status(looking.size?'Searching the web…':making?'Creating the button…':speaker.busy?(cfg.hear?'The AI is speaking. To stop it, press “Stop the AI”.':'The AI is speaking…'):C.voice&&!mic.good?'Opening the microphone, one moment…':C.voice?(cfg.hear?'Listening for anything you ask the AI.':'Listening, go ahead…'):'Connected. You can type a message.')}
 async function cStart(voice){
-  if(!apiKey){openSettings();return false}
+  if(!apiKey){openKey();return false}
   notice('');if(!voice)speaker.ready();
   if(!C.on){C.on=true;C.tries=0;C.act=performance.now();cEnd();cConnect();C.timer=setInterval(()=>{cStatus();cSkip();if(performance.now()-C.act>(cfg.hear?3:1)*CHAT_IDLE){cStop();notice((cfg.hear?'Stopped because nothing was said to the AI for 15 minutes.':'Stopped because no one spoke for 5 minutes.')+' Press “Start talking” to continue.')}},300)}
   if(voice&&!C.voice){
@@ -1592,7 +1619,7 @@ $('iKey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('bOk').click()}
 $('dlg').addEventListener('close',()=>{if($('bTest').disabled){testNo++;$('bTest').disabled=false;if(!saved)apiKey=opened}saved=false;mic.rest()});
 $('bForget').onclick=()=>{apiKey=opened=tavKey='';$('iKey').value=$('iTav').value='';store.set('tav',null);$('cKeep').checked=false;store.set('key',null);$('testOut').textContent='The key was deleted from this phone.'};
 $('bDiag').onclick=()=>download('technical-log-'+stamp()+'.txt',navigator.userAgent+'\r\n'+diag.join('\r\n'));
-const probe=(name,build)=>new Promise(res=>{const s=new Live(name,build,{inText(){},outText(){},audio(){},ready(){s.close();res('')},closed:(c,r)=>res(explain(c,r))})});
+const probe=(name,build,raw)=>new Promise(res=>{const s=new Live(name,build,{inText(){},outText(){},audio(){},ready(){s.close();res('')},closed:(c,r)=>res(raw?{c,r:String(r||'')}:explain(c,r))})});
 let testNo=0;
 $('bTest').onclick=async()=>{
   const out=$('testOut'),my=++testNo,stale=()=>my!==testNo,keep=apiKey,key=$('iKey').value.trim();
@@ -1609,6 +1636,44 @@ $('bTest').onclick=async()=>{
   show('Say a few words into the microphone…');
   let m;try{await mic.open();if(stale())return;let pk=0;mic.onChunk=(_,r)=>{pk=Math.max(pk,r)};mic.failed='';for(let i=0;i<(APP?28:6);i++){await new Promise(r=>setTimeout(r,500));if(stale())return;if(i>=5&&pk>.0015||mic.failed)break}const cd=mic.failed||(APP?mic.code('t'):'');m=pk>.01?'Microphone: working well.':pk>.0015?'Microphone: very quiet, speak closer.':'Microphone: no sound.';if(cd&&pk<=.01)m+=' Code: '+cd}catch(e){if(stale())return;m='Microphone: '+micError(e)}
   mic.rest();$('bTest').disabled=false;show(m)};
+/* ---------- lấy khóa Google từng bước ---------- */
+let keyNo=0,keyTry='',keyBusy=false;
+const KEY_URL=location.origin+location.pathname;
+// Google đổi dạng khóa trong năm 2026 (AIza… sang AQ.…), nên dãy liền đủ dài cũng được đem đi hỏi Google.
+const findKey=t=>{t=String(t||'').trim();const m=t.match(/(?:^|[^\w.-])(AIza[\w-]{35}(?![\w-])|AQ\.[\w.-]{20,})/);return m?m[1].replace(/\.+$/,''):/^[\w.-]{30,200}$/.test(t)?t:''};
+const copyText=async(b,t)=>{const old=b.dataset.t||(b.dataset.t=b.textContent);let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}b.textContent=ok?'Copied':'Could not copy';setTimeout(()=>{b.textContent=old},2500)};
+// Giữ bước đang làm và lời báo trong tầm mắt.
+const keySee=()=>requestAnimationFrame(()=>{if($('dKey').open)$('kPaste').closest('li').scrollIntoView({block:'end'})});
+new MutationObserver(()=>{if($('kOut').textContent)keySee()}).observe($('kOut'),{childList:true});
+function keyStep(back){if(back)keySee();$('kOpen').classList.toggle('main',!back);$('kPaste').classList.toggle('main',back)}
+function keyStop(){keyNo++;if(keyBusy){keyBusy=false;apiKey=opened}$('kPaste').disabled=$('kAgain').disabled=$('kKey').disabled=false}
+function openKey(){tQuit();lStop();cStop();mic.rest();opened=apiKey;keyTry='';$('kKey').value='';$('kBox').hidden=$('kAgain').hidden=true;$('kOut').textContent='';$('kApp').hidden=!APP||!!apiKey;if(!$('dKey').open)$('dKey').showModal();$('dKey').querySelector('.dlg').scrollTop=0;keyStep(!!store.get('gk'))}
+function keyWhy({c,r}){
+  if(/verif|denied access|restricted|suspended/i.test(r))return 'Google is restricting the account or project behind this key. Open Google’s page in step 1 again to see if it asks for verification, or use another Gmail.';
+  if(/api key|api_key|unregistered|permission|denied/i.test(r))return 'Google did not accept this key. Part of it may be missing. Go back to Google’s page, copy the whole key and paste it again.';
+  return explain(c,r).replace(/ in Settings\./,'.')}
+async function keyCheck(k){
+  const my=++keyNo,out=$('kOut');if(!keyBusy)opened=apiKey;keyTry=k;keyBusy=true;$('kAgain').hidden=true;$('kPaste').disabled=$('kKey').disabled=true;out.textContent='Asking Google whether the key works…';
+  apiKey=k; // dùng tạm; keyStop trả lại khóa cũ nếu không thành
+  const [a,b]=await Promise.all([probe('key-T',n=>setup(T_MODEL,{translationConfig:{targetLanguageCode:'en',echoTargetLanguage:false}},{},n),true),probe('key-C',n=>setup(cfg.model,{},{},n),true)]);
+  if(my!==keyNo)return;
+  if(a&&b){keyStop();note('key refused',a.c,b.c);out.textContent=boxed?PREVIEW:keyWhy(a);$('kAgain').hidden=false;return}
+  keyBusy=false;opened=k;keyStop();note('key ok');const keep=$('kKeep').checked;store.set('key',keep?k:null);store.set('gk',null);setNoWeb(false);C.handle=null;
+  $('iKey').value=k;$('cKeep').checked=keep;$('kKey').value='';$('dKey').close();
+  const say=a?'Connected, but this key cannot use Interpret yet: '+explain(a.c,a.r):b?'Connected, but this key cannot use Chat yet: '+explain(b.c,b.r):'You are connected to Google and ready to go. When the iPhone asks about the microphone, choose Allow.';notice(say);$('testOut').textContent=$('dlg').open?say:''}
+function keyGot(t){const k=findKey(t);if(k){keyCheck(k);return true}$('kOut').textContent='What you copied is not a key. Copy the key on Google’s page again, then paste once more.';return false}
+function keyBox(){$('kBox').hidden=false;$('kOut').textContent='Could not read what you copied. Tap “Paste key” again and choose “Paste”, or paste into the box above.'}
+$('kOpen').onclick=()=>{store.set('gk','1');setTimeout(()=>keyStep(true),600)};
+$('kPaste').onclick=async()=>{$('kAgain').hidden=true;const my=++keyNo;let t;try{t=await navigator.clipboard.readText()}catch(e){if(my===keyNo){note('paste',e.name);keyBox()}return}if(my===keyNo&&!keyGot(t))$('kBox').hidden=false};
+$('kKey').oninput=()=>{const t=$('kKey').value;if(findKey(t))keyGot(t)}; // dán là kiểm tra luôn
+$('kKey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();keyGot($('kKey').value)}};
+$('kAgain').onclick=()=>keyCheck(keyTry);
+$('kLater').onclick=()=>$('dKey').close();
+$('dKey').addEventListener('close',keyStop);
+$('kUrl').onclick=e=>copyText(e.currentTarget,KEY_URL);
+$('kIn').hidden=!IOS||APP||/Safari\//.test(navigator.userAgent)&&!/Zalo|FBA[NV]|Instagram|Line\//.test(navigator.userAgent);
+$('bGuide').onclick=()=>{if($('bTest').disabled){testNo++;$('bTest').disabled=false;apiKey=opened;$('testOut').textContent=''}openKey()};
+$('bCopy').onclick=e=>{const k=$('iKey').value.trim();if(k)copyText(e.currentTarget,k);else $('testOut').textContent='Paste an API key first.'};
 addEventListener('pagehide',()=>{tQuit();lStop();cStop()});
 if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||IOS)$('lSrc').hidden=true;
 if(APP||navigator.standalone)$('addHome').hidden=true;
@@ -1616,7 +1681,7 @@ if(APP)$('cLoud').closest('label').hidden=true;
 $('ver').textContent='Version '+VER+(APP?', opened from the Home Screen':', opened in the browser');note('ver',VER,APP?'app':'browser');
 paintMode();
 $('inBox').textContent=PREVIEW;$('inBox').hidden=!boxed;
-if(!apiKey||boxed)openSettings();
+if(boxed)openSettings();else if(!apiKey)openKey();
 </script>
 </body>
 </html>
