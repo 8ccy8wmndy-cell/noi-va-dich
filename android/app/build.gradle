@@ -1,0 +1,49 @@
+plugins { id 'com.android.application' }
+
+def webOut = layout.buildDirectory.dir('web')
+// Trang trong ứng dụng được tạo từ en/index.html mỗi lần dựng, nên không giữ hai bản trong kho.
+def buildWeb = tasks.register('buildWeb', Exec) {
+    def root = rootProject.projectDir.parentFile
+    inputs.dir(new File(root, 'en')); inputs.dir(new File(root, 'android/web')); inputs.file(new File(root, 'android/build_web.py'))
+    outputs.dir(webOut)
+    commandLine 'python3', new File(root, 'android/build_web.py'), root, webOut.get().asFile
+}
+
+android {
+    namespace 'io.github.noivadich.talktranslate'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.noivadich.talktranslate'
+        minSdk 26
+        targetSdk 36
+        versionCode 2
+        versionName '1.1.0'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } // điện thoại thật; bỏ bản x86 cho nhẹ
+    }
+    // Khóa ký nằm ngoài kho công khai. Phải dùng đúng một khóa cho mọi bản, nếu không máy không cho cài đè.
+    signingConfigs {
+        test {
+            if (System.getenv('TT_KEYSTORE')) {
+                storeFile file(System.getenv('TT_KEYSTORE'))
+                storePassword System.getenv('TT_KEYPASS')
+                keyAlias 'tt'
+                keyPassword System.getenv('TT_KEYPASS')
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; if (System.getenv('TT_KEYSTORE')) signingConfig signingConfigs.test } }
+    packaging { jniLibs { useLegacyPackaging true } } // nén thư viện, tệp cài nhẹ hơn nhiều
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs = [webOut]
+}
+tasks.named('preBuild') { dependsOn buildWeb }
+
+// Đọc chữ và dịch ngay trên máy, dùng cho dịch trực tiếp qua camera (Sight.java).
+dependencies {
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-japanese:16.0.1'
+    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
+    implementation 'com.google.mlkit:translate:17.0.3'
+    implementation 'com.google.mlkit:language-id:17.0.6'
+}

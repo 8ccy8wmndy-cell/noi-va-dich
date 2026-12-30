@@ -1,0 +1,15 @@
+platform :ios, '16.4'
+use_frameworks! :linkage => :static
+target 'TalkTranslate' do
+  pod 'GoogleMLKit/TextRecognition', '~> 9.0'
+  pod 'GoogleMLKit/TextRecognitionChinese', '~> 9.0'
+  pod 'GoogleMLKit/TextRecognitionJapanese', '~> 9.0'
+  pod 'GoogleMLKit/TextRecognitionKorean', '~> 9.0'
+  pod 'GoogleMLKit/Translate', '~> 9.0'
+  pod 'GoogleMLKit/LanguageID', '~> 9.0'
+end
+post_install do |i|
+  i.pods_project.targets.each { |t| t.build_configurations.each { |c|
+    c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.4'
+    c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO' } }
+end

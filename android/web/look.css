@@ -1,0 +1,17 @@
+/* ---------- phần riêng của ứng dụng: thẻ Camera (diện mạo chung đã có sẵn trong en/index.html) ---------- */
+nav.tabs{grid-template-columns:repeat(4,1fr)}
+@media (min-width:721px){#cam{width:100%;max-width:760px;margin-inline:auto}}
+/* camera */
+#cTop{padding:0 16px 8px;color:var(--soft);font-size:15px}#cTop select{appearance:none;-webkit-appearance:none;border:0;background:var(--paper);border-radius:99px;padding:0 20px;color:var(--vi-deep);text-align:center;text-align-last:center}
+#cStage{margin:0 14px;border-radius:28px}#cam.photo #cStage{margin:0 14px}
+#cIntro strong{font-size:23px}#cIntro button{background:#fff;color:#8d1a48;min-height:52px;padding:12px 28px}
+#cBar{padding:10px 24px 10px}#cShot{border-color:var(--pond)}
+#cActs{border:0;padding:6px 8px 2px}#cOut{background:var(--paper);margin:0 14px;border-radius:22px;padding:2px 18px 10px}
+.cl:last-child{border-bottom:0}#cAsk{border:0;padding:10px 14px 12px}#cMic{width:52px;height:52px}
+#cIntro{align-content:safe center}
+@media (max-height:700px){#cIntro{padding:14px 18px;gap:6px}#cIntro strong{font-size:19px}#cIntro p{font-size:14px;line-height:1.45}#cIntro button{min-height:46px;padding:8px 24px}}
+#cTop{gap:0;margin:0 14px 8px;padding:0;background:var(--paper);border-radius:99px;display:grid;grid-template-columns:1fr 24px 1fr}#cTop svg{color:var(--soft)}#cTop #cFrom,#cTop #cTo{width:100%;max-width:none;min-width:0;background:none;padding:0 8px;min-height:48px;text-overflow:ellipsis;font-size:16px}#cTop #cFrom{color:var(--en-deep)}
+#cOver{transform-origin:0 0;will-change:transform;transition:opacity .15s}
+#cBy{position:absolute;left:0;right:0;top:10px;margin:0;text-align:center;font-size:12.5px;line-height:1.4;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none}
+#cPack{position:absolute;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:20px;padding:12px 16px;display:flex;gap:12px;align-items:center}#cPack p{margin:0;flex:1;font-size:15px;line-height:1.45}#cPack button{flex:none;border:0;border-radius:99px;background:var(--vi);color:var(--on);font-weight:600;min-height:46px;padding:0 18px}#cPack button:disabled{opacity:.6}
+#cStage:has(#cPack:not([hidden])) #cSay{bottom:104px}

@@ -9,7 +9,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="Talk & Translate">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#172022" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#eef4f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111a1c" media="(prefers-color-scheme:dark)">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <style>
 /* Phông Be Vietnam Pro, giấy phép SIL Open Font License 1.1 */
@@ -256,16 +256,112 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
 .face .side .mic{width:58px;height:58px}.face .side canvas{width:100%;height:32px}
 }
 @media (max-width:720px) and (max-height:700px){.side .mic{width:52px;height:52px}.empty strong{font-size:22px}}
+/* ---------- diện mạo hoa sen (1.9.4): cánh sen cho bên trái, lá sen cho bên phải ---------- */
+:root{--paper:#fff;--pond:#eef4f3;--ink:#16262a;--soft:#52646a;--line:#d8e2e0;--gold:#e2a93b;
+--vi:#b3265e;--vi-wash:#fce8ef;--vi-deep:#8d1a48;--en:#0f6b54;--en-wash:#def0e9;--en-deep:#0a5140;--warn:#6b4500;--warn-bg:#ffefc7;
+--petal:52px 16px 52px 16px;--leaf:16px 52px 16px 52px}
+@media (prefers-color-scheme:dark){:root{--paper:#1c282b;--pond:#111a1c;--ink:#e9f0ee;--soft:#a5b5b4;--line:#324347;
+--vi:#f59abd;--vi-wash:#38202c;--vi-deep:#ffc0d7;--en:#86d6bc;--en-wash:#17352e;--en-deep:#b3ead8;--warn:#f5d48c;--warn-bg:#3b2f13}}
+body{background:var(--pond)}
+header{grid-template-columns:1fr auto;padding:max(10px,env(safe-area-inset-top)) 10px 6px 20px;gap:8px}
+h1{font-size:19px;color:var(--ink);white-space:nowrap}
+.tools{gap:0}.tools button{min-width:44px;min-height:44px;justify-content:center;padding:8px 10px;border-radius:50%}
+.tools button span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#notice{margin:0 14px 8px;border-radius:16px;padding:10px 16px;font-size:15px;line-height:1.5;justify-content:space-between}
+
+/* thanh chuyển chế độ ở đáy, trong tầm ngón cái */
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--pond);border-radius:0;padding:8px 6px calc(4px + .7*env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+nav.tabs button,nav.tabs button[aria-selected=true]{display:grid;justify-items:center;gap:3px;padding:0;min-height:52px;background:none;color:var(--soft);font-size:13px;line-height:1.35;font-weight:400;border-radius:14px}
+nav.tabs i{display:grid;place-items:center;width:60px;height:30px;border-radius:99px;transition:background-color .18s,width .18s}
+nav.tabs svg{width:23px;height:23px}
+nav.tabs button[aria-selected=true]{color:var(--vi-deep);font-weight:600}nav.tabs button[aria-selected=true] i{background:var(--vi-wash)}
+.face nav.tabs{display:none}
+@media (max-height:520px) and (max-width:560px){nav.tabs{display:none}} /* bàn phím đang mở */
+
+/* phiên dịch và nghe liên tục */
+#logT{background:none;padding:4px 14px 12px}
+.pair,.pair.to-en,.pair.to-vi{display:flex;flex-direction:column;width:fit-content;min-width:58%;max-width:92%;margin:0 0 12px;padding:12px 18px 12px;background:var(--paper);border-radius:22px 22px 22px 6px}
+.pair.to-vi{margin-left:auto;border-radius:22px 22px 6px 22px}
+.pair:has(.dst.vi){margin-left:auto;border-radius:22px 22px 6px 22px}
+.pair .cell.src{order:1;padding:0;font-size:15px;line-height:1.5}.pair .cell.dst{order:2;padding:0;font-size:23px;line-height:1.36;margin-top:3px}
+.pair .meta{order:3;padding:0}.pair .meta:empty{display:none}.pair .meta button{min-height:40px}
+#logT .empty{display:flex;flex-direction:column;justify-content:center;gap:16px;height:100%;min-height:min-content}
+#logT .empty .v,#logT .empty .e{background:none;padding:0 14px}
+#logT .empty .v{text-align:center}
+.lotus{display:block;width:min(52vw,196px,25vh);height:auto;margin:0 auto 14px;stroke:none;overflow:visible}
+#logT .empty .v strong{font-size:23px;line-height:1.3;color:var(--ink)}
+#logT .empty .v p{margin:8px auto 0;font-size:15px;line-height:1.55}
+#logT .empty .e{background:var(--en-wash);border-radius:20px;padding:12px 18px}
+#logT .empty .e strong{font-size:16px;line-height:1.4;letter-spacing:0}#logT .empty .e p{font-size:14px;margin-top:2px;line-height:1.5}
+body .dock,body:not([data-mode=C]) .dock{background:none}
+.bar{padding:0 18px;min-height:46px}.bar #status{font-size:15px}
+#bFace,#bDark{background:var(--paper);color:var(--ink);border:0;font-weight:600;min-height:44px}
+#pickT{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:center;margin:0 14px 10px;padding:0;background:var(--paper);border-radius:99px}
+#pickT select{appearance:none;-webkit-appearance:none;border:0;background:none;width:100%;max-width:none;margin:0;padding:0 8px;min-height:50px;text-align:center;text-align-last:center;font-size:16px;justify-self:stretch}
+#bSwap{border:0;background:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--soft)}
+#dockT{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 12px}
+.side{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:center;gap:5px;width:100%;min-height:150px;padding:14px 6px;color:var(--on);transition:transform .16s,background-color .18s}
+.side small{color:inherit;font-size:14px;line-height:1.4;min-height:1.4em}.side b{font-size:clamp(14.5px,4.1vw,18px);line-height:1.25}
+.side .mic,.side.on .mic{width:48px;height:48px;background:none;color:inherit;transform:none}.side .mic svg{width:38px;height:38px}
+.side canvas{width:78%;height:22px;color:var(--on)}.side:not(.on) canvas{display:none}
+#bVi{background:var(--vi);border-radius:var(--petal)}#bEn{background:var(--en);border-radius:var(--leaf)}
+#bVi .mic,#bEn .mic,#bVi.on .mic,#bEn.on .mic{background:none;color:inherit;transform:none}
+.side.on{transform:scale(1.03)}#bVi.on{background:var(--vi-deep)}#bEn.on{background:var(--en-deep)}
+@media (hover:hover){#bVi:hover:not(:disabled,.on){background:color-mix(in srgb,var(--vi) 82%,var(--vi-deep))}#bEn:hover:not(:disabled,.on){background:color-mix(in srgb,var(--en) 70%,var(--en-deep))}#bSwap:hover{color:var(--ink)}nav.tabs button:not([aria-selected=true]):hover i{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
+.side:disabled>*{opacity:.7}.side:disabled{opacity:.45}
+.side:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#optL{padding:0 16px 8px}
+
+/* đối mặt */
+.face .dock{gap:0}.face #dockT{display:contents}.face .half{margin:0 12px}.face .half.e{margin-top:max(12px,env(safe-area-inset-top));background:var(--en-wash);border-radius:28px;overflow:hidden}.face .half.v{margin-bottom:max(12px,env(safe-area-inset-bottom));background:var(--vi-wash);border-radius:28px;overflow:hidden}
+.face .bar{background:none}.face .half .side{grid-template-columns:auto auto 1fr;justify-items:start;text-align:left;gap:12px;min-height:84px}.face .half.e .side,.face .half.v .side{padding:10px 20px}.face #bVi,.face #bEn{border-radius:0}.face .side canvas{width:100%;height:30px}.face .side.on{transform:none}
+
+/* trò chuyện */
+#logC{padding:8px 18px 14px}
+#logC .empty strong{font-size:25px;line-height:1.28}#logC .empty p{font-size:15px;line-height:1.55;margin-inline:auto}
+.msg.me{background:var(--vi);color:var(--on);border-radius:22px 22px 6px 22px}.msg.me span{color:inherit;opacity:.85}
+.msg.me.skip{background:none;color:var(--soft);border-color:var(--soft)}.msg.me.skip span{opacity:1}
+.msg.ai{background:var(--paper);border-radius:22px 22px 22px 6px;padding:10px 18px 14px;font-size:18px;line-height:1.55;width:fit-content}
+.msg.fig{background:var(--paper);border-radius:22px;padding:8px 10px}
+.msg.act{border:0;border-radius:24px;padding:16px 18px}
+.act .go{border-radius:99px;min-height:52px;display:grid;place-items:center}
+#optC{font-size:15px;color:var(--soft);display:flex;justify-content:center;align-items:center;gap:10px;min-height:40px}#optC[hidden]{display:none}#optL select{border:0;border-radius:99px;min-height:44px;padding-inline:18px}
+#dockC{padding:4px 14px 12px;gap:10px}#bChat{min-height:56px;font-size:17px}
+#iText,#cAskT input{border:0;background:var(--paper);min-height:52px}
+
+/* cài đặt và hộp thoại */
+dialog{background:var(--pond)}.dhead h2{font-size:26px}.dfoot{background:var(--pond)}
+.dlg h3{font-size:19px;margin-top:34px}
+.btn{border-radius:99px;min-height:46px;border-color:var(--line);background:var(--paper);font-weight:600;padding:9px 20px}
+.btn.main,#kSteps .btn.main{background:var(--vi);border-color:var(--vi);color:var(--on)}
+.dlg input[type=text],.dlg input[type=password],.dlg input[type=tel],.dlg input[type=email],.dlg select,.dlg textarea,#dBook input[type=tel],#dBook input[type=email],.act textarea,.act input[type=text],.act input[type=tel],.act input[type=email],.act select{border:1px solid color-mix(in srgb,var(--soft) 55%,transparent);background:var(--paper);border-radius:14px;padding:11px 15px;min-height:48px}
+.warn{border-radius:16px}#kSteps li::before{background:var(--vi-wash);color:var(--vi-deep)}
+input[type=checkbox]{accent-color:var(--vi);width:21px;height:21px}
+@media (max-height:700px){.side{min-height:122px;padding:8px}.lotus{width:120px;margin-bottom:8px}#logT .empty{gap:10px}#logT .empty .v strong{font-size:20px}}
+@media (min-width:721px){#bFace{display:none}header{padding-inline:24px 16px}nav.tabs{padding-inline:max(6px,calc(50vw - 380px))}
+#logT{padding:12px max(24px,calc(50vw - 440px)) 20px}#logC{padding:16px max(24px,calc(50vw - 380px)) 20px}.dock{width:100%;max-width:912px;margin-inline:auto}.dock #dockC{width:100%;max-width:792px;margin-inline:auto;padding-bottom:20px}
+.pair,.pair.to-en,.pair.to-vi{min-width:320px;max-width:78%;padding:14px 22px}.pair .cell.src{font-size:16px}.pair .cell.dst{font-size:26px}
+.bar{justify-content:center}#logT .empty .e{align-self:center;max-width:560px;text-align:center}:root{--petal:76px 20px 76px 20px;--leaf:20px 76px 20px 76px}#dockT{gap:14px;padding-bottom:20px}.side .mic,.side.on .mic{width:56px;height:56px}.side .mic svg{width:44px;height:44px}.side b{font-size:20px}.side small{font-size:15px}
+.dhead,.dfoot{padding-inline:32px}dialog{border-radius:28px}}
+@media (min-width:721px) and (min-height:760px){.lotus{width:250px;margin-bottom:22px}#logT .empty{gap:22px}#logT .empty .v strong{font-size:30px}#logT .empty .v p{font-size:16px}.side{min-height:170px}}
+/* màn hình rộng: các thẻ nằm giữa thanh trên cùng */
+@media (min-width:960px){header{min-height:68px}nav.tabs{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;border:0;padding:4px;background:var(--paper);border-radius:99px}
+nav.tabs button,nav.tabs button[aria-selected=true]{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:99px;font-size:15.5px}nav.tabs i,nav.tabs button[aria-selected=true] i{width:auto;height:auto;background:none!important}nav.tabs svg{width:20px;height:20px}
+nav.tabs button[aria-selected=true]{background:var(--vi-wash)}}
+@media (min-width:1360px){.tools button{border-radius:99px;padding:8px 14px}.tools button span{position:static;clip-path:none;width:auto;height:auto}}
+.empty{align-content:safe center}#logT .empty{justify-content:safe center}.half .side{flex:1}.face .half .side{flex:none}
+/* thanh Claude của bản máy tính */
+#kBar{border:0;border-radius:22px}#kBar button,#kBar a{border-color:var(--line);min-height:42px}.msg.claude{border:0;border-radius:24px;padding:16px 22px}#pQr{border-radius:16px}
+
+@media (max-height:700px){#logC .empty strong{font-size:21px}#logC .empty p{font-size:14px}}
+/* iPhone trong Safari chỉ còn chừng 550 đến 780px chiều cao */
+@media (max-width:720px) and (max-height:780px){.lotus{width:min(130px,17vh);margin-bottom:8px}#logT .empty{gap:10px}#logT .empty .v strong{font-size:21px}#logT .empty .v p{font-size:14.5px;line-height:1.5;margin-top:5px}#logT .empty .e{padding:9px 16px}.side{min-height:124px;padding:8px 6px}body:not([data-mode=T]) .bar{min-height:30px}}
+@media (max-width:720px) and (max-height:620px){.lotus{display:none}#logT .empty .v strong{font-size:19px}#logT .empty .v,#logT .empty .e{padding-block:6px}.side{min-height:104px}.side .mic,.side.on .mic{width:38px;height:38px}.side .mic svg{width:32px;height:32px}#pickT{margin-bottom:8px}#pickT select{min-height:44px}.face .half .side{min-height:72px}}
 </style>
 </head>
 <body data-mode="T">
 <header>
   <h1>Talk & Translate</h1>
-  <div class="tabs" role="tablist">
-    <button role="tab" id="tT" aria-selected="true">Interpret</button>
-    <button role="tab" id="tL" aria-selected="false">Live listen</button>
-    <button role="tab" id="tC" aria-selected="false">Chat</button>
-  </div>
   <div class="tools">
     <button id="bSave" title="Save the text to a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Save</span></button>
     <button id="bClear" title="Clear the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3m-7 0 1 13h8l1-13"/></svg><span>Clear</span></button>
@@ -275,7 +371,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
 <div id="notice" role="alert" hidden><span></span><button>Close</button></div>
 <main>
   <div class="log" id="logT" aria-live="polite"><div class="empty">
-    <div class="v"><div class="forT"><strong>Hold a button, speak, then let go to hear the translation.</strong><p>You can also tap once to start and tap again to stop. Let the other person know that speech is sent to Google to be translated.</p></div><div class="forL"><strong>Follow a speaker with a running translation.</strong><p>Choose the language being spoken. Wear headphones, or turn off “Read aloud” to see text only. Let the speaker know that speech is sent to Google to be translated.</p></div></div>
+    <div class="v"><svg class="lotus" viewBox="-80 -74 160 96" aria-hidden="true"><ellipse cy="9" rx="66" ry="11" fill="var(--en)" opacity=".9"/><g><path fill="color-mix(in srgb,var(--vi) 32%,var(--pond))" transform="rotate(-74) scale(1)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/><path fill="color-mix(in srgb,var(--vi) 32%,var(--pond))" transform="rotate(74) scale(1)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/><path fill="color-mix(in srgb,var(--vi) 32%,var(--pond))" transform="rotate(-50) scale(1)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/><path fill="color-mix(in srgb,var(--vi) 32%,var(--pond))" transform="rotate(50) scale(1)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/><path fill="color-mix(in srgb,var(--vi) 58%,var(--pond))" transform="rotate(-27) scale(0.98)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/><path fill="color-mix(in srgb,var(--vi) 58%,var(--pond))" transform="rotate(27) scale(0.98)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/><path fill="var(--vi)" transform="rotate(0) scale(1)" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/></g><circle cy="-3" r="6" fill="var(--gold)"/></svg><div class="forT"><strong>Hold a button, speak, then let go to hear the translation.</strong><p>You can also tap once to start and tap again to stop. Let the other person know that speech is sent to Google to be translated.</p></div><div class="forL"><strong>Follow a speaker with a running translation.</strong><p>Choose the language being spoken. Wear headphones, or turn off “Read aloud” to see text only. Let the speaker know that speech is sent to Google to be translated.</p></div></div>
     <div class="e" lang="en"><div class="forT" id="howB"><strong>Hold the button, speak, then let go to hear the translation.</strong><p>Your speech is sent to Google to be translated.</p></div><div class="forL"><strong>Listen to someone speak with live translation.</strong><p>Speech is sent to Google to be translated.</p></div></div>
   </div></div>
   <div class="log" id="logC" aria-live="polite" hidden><div class="empty"><div><strong>What would you like to talk about today?</strong><p>Speak English or Vietnamese. <span id="hearTip"></span></p><p>Say or type a plane geometry problem, and the AI will draw the figure and explain it.</p><p>Or ask: “Text Lan that I’ll be home at 7 pm”, “Call Mom”, “Open YouTube and look for jazz”.</p></div></div></div>
@@ -286,7 +382,7 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
       <label><input type="checkbox" id="cRead" checked>Read aloud</label>
       <label><input type="checkbox" id="cLock">Keep going when locked</label>
     </div>
-    <div id="pickT"><select id="sA" aria-label="Language on the left"></select><select id="sB" aria-label="Language on the right"></select></div>
+    <div id="pickT"><select id="sA" aria-label="Language on the left"></select><button type="button" id="bSwap" aria-label="Swap the two languages" title="Swap the two languages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button><select id="sB" aria-label="Language on the right"></select></div>
     <div id="dockT">
       <div class="half v"><p class="now" id="nVi" lang="vi" dir="auto"></p><button class="side" id="bVi"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
       <div class="half e"><p class="now" id="nEn" lang="en" dir="auto"></p><button class="side" id="bEn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b></b><small></small></span><canvas aria-hidden="true"></canvas></button></div>
@@ -299,6 +395,11 @@ dialog{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-
     </div>
   </div>
 </main>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tT" aria-selected="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-4"/></svg></i>Interpret</button>
+  <button role="tab" id="tL" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="7" rx="2"/><rect x="17" y="13.5" width="4.5" height="7" rx="2"/></svg></i>Live listen</button>
+  <button role="tab" id="tC" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900z"/><path d="M19 16v4m-2-2h4"/></svg></i>Chat</button>
+</nav>
 <div id="dark" role="button" tabindex="0" aria-label="Hold for one second to bring the screen back" hidden><p></p></div>
 <dialog id="dlg" aria-labelledby="hSet">
 <div class="dhead"><h2 id="hSet">Settings</h2></div>
@@ -393,7 +494,7 @@ const T_MODEL='gemini-4-live-translate';
 const QUIET=3000, NO_REPLY=10000, MAX_REC=180000, CHAT_IDLE=300000;
 
 /* ---------- cài đặt ---------- */
-const VER='1.9.3';
+const VER='1.9.4';
 const store={get(k){try{return localStorage.getItem('nvd.'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nvd.'+k):localStorage.setItem('nvd.'+k,v)}catch{}}};
 const cfg=Object.assign({voice:'Fola',model:'gemini-4-live',lang:'auto',fix:false,gate:false,hear:true,look:'free',terms:'',msg:'sms',apps:'',loud:/iP(hone|ad|od)/.test(navigator.userAgent),face:false},(()=>{try{return JSON.parse(store.get('cfg'))||{}}catch{return {}}})());
 if(cfg.web===false&&!(store.get('cfg')||'').includes('"look"'))cfg.look='off';delete cfg.web; // chuyển từ bản cũ
@@ -694,6 +795,7 @@ for(const f in DIR){const s=$(DIR[f].sel),group=(name,l)=>{const g=el('optgroup'
     cfg[mine]=s.value;if(cfg[other]===s.value)cfg[other]=old; // chọn trùng tiếng của bên kia: đổi chỗ hai bên
     store.set('cfg',JSON.stringify(cfg));note('lang',cfg.a,cfg.b);$('nVi')&&($('nVi').textContent=$('nEn').textContent='');notice('');langSet();paintMode()}}
 langSet();
+$('bSwap').onclick=()=>{const s=$('sA');s.value=cfg.b;s.onchange()};
 const T={st:'idle',turn:null,s:{},all:[],timer:0,idle:0};
 // Thuật ngữ được nhập theo cặp Việt = Anh nên chỉ dùng khi dịch giữa hai tiếng này.
 function terms(from){

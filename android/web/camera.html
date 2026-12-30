@@ -1,0 +1,23 @@
+  <section id="cam" hidden>
+    <div id="cTop"><select id="cFrom" aria-label="Language on the sign"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg><select id="cTo" aria-label="Translate into"></select></div>
+    <div id="cStage">
+      <video id="cVid" playsinline muted hidden></video><canvas id="cPic" role="img" aria-label="Photo with the translation drawn over the original text" hidden></canvas><canvas id="cOver" aria-hidden="true" hidden></canvas>
+      <div id="cIntro"><strong>Point the camera at a sign, a menu or a page.</strong><p>The translation appears right over the text as you move the phone. Take a photo to hear it read aloud or ask about it.</p><p>Photos you take, and text or pictures the camera sees while you hold still in Live, are sent to Google. With a free key, Google may use them to improve its products and people may review them, so keep ID papers, bank cards and private documents out of view.</p><button type="button" id="cOpen">Open the camera</button></div>
+      <p id="cSay" role="status"></p><p id="cBy" hidden>Translated on this phone by Google Translate</p>
+      <div id="cPack" hidden><p></p><button type="button">Download</button></div>
+    </div>
+    <div id="cBar">
+      <div><button type="button" class="cb" id="cPick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>Photos</button></div>
+      <button type="button" id="cShot" aria-label="Take a photo and translate it"></button>
+      <div><button type="button" class="cb" id="cTorch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 13h5l-1 8 8-11h-5z"/></svg>Light</button><button type="button" class="cb" id="cAuto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M8 10h8m-8 4h5"/></svg>Live</button></div>
+    </div>
+    <div id="cActs" hidden>
+      <button type="button" class="cb" id="cBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg>New photo</button>
+      <button type="button" class="cb" id="cRead2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Read aloud</span></button>
+      <button type="button" class="cb" id="cOrig" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>Original</button>
+      <button type="button" class="cb" id="cBig" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>Full size</button>
+    </div>
+    <div id="cOut" hidden></div>
+    <div id="cAsk" hidden><form id="cAskT"><input type="text" id="cQ" aria-label="Ask about this photo" placeholder="Ask about this photo" autocomplete="off"><button>Ask</button></form><button type="button" id="cMic" aria-label="Hold and ask about this photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <input type="file" id="cFile" accept="image/*" hidden>
+  </section>
