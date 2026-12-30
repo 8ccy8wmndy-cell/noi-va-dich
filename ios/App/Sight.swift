@@ -66,14 +66,19 @@ final class Sight {
 
     func packs(_ done: @escaping Reply) { done(["have": Array(have)]) }
 
-    func pack(_ lang: String, _ done: @escaping Reply) {
+    /// Tải ngay trong ứng dụng; nếu hỏng thì thử lại bằng cách tải nền của iOS.
+    func pack(_ lang: String, _ done: @escaping Reply) { pack(lang, false, "", done) }
+
+    private func pack(_ lang: String, _ background: Bool, _ first: String, _ done: @escaping Reply) {
         let t = Translator.translator(options: TranslatorOptions(sourceLanguage: .english, targetLanguage: TranslateLanguage(rawValue: lang)))
         fetching[lang] = t
-        t.downloadModelIfNeeded(with: ModelDownloadConditions(allowsCellularAccess: true, allowsBackgroundDownloading: true)) { e in
+        t.downloadModelIfNeeded(with: ModelDownloadConditions(allowsCellularAccess: true, allowsBackgroundDownloading: background)) { e in
             DispatchQueue.main.async {
                 self.fetching[lang] = nil
-                if let e { return self.fail(e, done) }
-                done(["have": Array(self.have)])
+                guard let e = e as NSError? else { return done(["have": Array(self.have)]) }
+                let why = "\(e.domain) \(e.code) \(e.localizedDescription) \(e.userInfo[NSUnderlyingErrorKey].map { "\($0)" } ?? "")"
+                if background { return done(["error": first + " | " + why]) }
+                self.pack(lang, true, why, done)
             }
         }
     }
