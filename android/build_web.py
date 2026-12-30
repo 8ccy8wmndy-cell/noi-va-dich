@@ -48,7 +48,7 @@ sub('<div class="v"><div class="forT"><strong>', '<div class="v">' + lotus + '<d
 sub('</select><select id="sB"', '</select><button type="button" id="bSwap" aria-label="Swap the two languages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button><select id="sB"')
 sub("langSet();\nconst T={", "langSet();\n$('bSwap').onclick=()=>{const s=$('sA');s.value=cfg.b;s.onchange()};\nconst T={")
 sub('  <div class="dock">', part('camera.html') + '  <div class="dock">')
-sub("const VER='1.9.3';", "const VER='1.0.0';")
+sub("const VER='1.9.3';", "const VER='1.1.0';")
 sub("'use strict';\n", "'use strict';\n" + part('shim.js'))
 sub("loud:/iP(hone|ad|od)/.test(navigator.userAgent)", 'loud:true')
 sub("addModule('cap.js').catch(e=>", "addModule('cap.js').catch(()=>fetchCap()).catch(e=>")
@@ -59,7 +59,7 @@ sub("for(const c of document.querySelectorAll('canvas'))c.width=c.width", "for(c
 
 # --- thẻ Camera là chế độ thứ tư, 'S' ---
 sub("tQuit();lStop();cStop();mic.rest();mic.source='mic';mode=m;", "tQuit();lStop();cStop();camQuit();S.photo=null;S.qa=[];mic.rest();mic.source='mic';mode=m;")
-sub("status('');paintMode()}\nfunction paintFace", "status('');paintMode();if(m==='S'&&store.get('cam')&&apiKey)camOpen()}\nfunction paintFace")
+sub("status('');paintMode()}\nfunction paintFace", "status('');paintMode();if(m==='S'&&store.get('cam')&&(apiKey||OCR))camOpen()}\nfunction paintFace")
 sub("[['tT','T'],['tL','L'],['tC','C']]", "[['tT','T'],['tL','L'],['tC','C'],['tS','S']]")
 sub("$('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C';", "$('cam').hidden=mode!=='S';document.querySelector('.dock').hidden=mode==='S';if(mode==='S')camPaint();$('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C'||mode==='S';")
 sub("const TABS=['T','L','C'];", "const TABS=['T','L','S','C'];")
@@ -71,8 +71,8 @@ sub("$('bClear').onclick=()=>{\n", "$('bClear').onclick=()=>{\n  if(mode==='S'){
 sub("if(!f||mode==='C'||e.repeat", "if(!f||mode==='C'||mode==='S'||e.repeat")
 sub("function openSettings(){tQuit();", "function openSettings(){camQuit();if(mode==='S')camPaint();tQuit();")
 sub("function openKey(){tQuit();", "function openKey(){camQuit();if(mode==='S')camPaint();tQuit();")
-sub("$('dlg').addEventListener('close',()=>{", "for(const d of ['dlg','dKey'])$(d).addEventListener('close',()=>setTimeout(()=>{if(mode==='S'&&!document.querySelector('dialog[open]')&&apiKey&&!document.hidden){if(!S.photo){if(store.get('cam'))camOpen()}else if(!S.photo.blocks)camSend()}},0));\n$('dlg').addEventListener('close',()=>{")
-sub("/* ---------- điều khiển chung ---------- */", part('camera.js') + "\n/* ---------- điều khiển chung ---------- */")
+sub("$('dlg').addEventListener('close',()=>{", "for(const d of ['dlg','dKey'])$(d).addEventListener('close',()=>setTimeout(()=>{if(mode==='S'&&!document.querySelector('dialog[open]')&&(apiKey||OCR)&&!document.hidden){if(!S.photo){if(store.get('cam'))camOpen()}else if(!S.photo.blocks)camSend()}},0));\n$('dlg').addEventListener('close',()=>{")
+sub("/* ---------- điều khiển chung ---------- */", part('camera.js') + part('live.js') + "\n/* ---------- điều khiển chung ---------- */")
 
 # --- nghe tiếp khi khóa máy: dịch vụ chạy nền của Android ---
 sub("if(L.run!==run||!L.on)return;\n  status('Connecting…')", "if(L.run!==run||!L.on)return;\n  if(Native&&cfg.lock!==false)Native.listen(true);\n  status('Connecting…')")

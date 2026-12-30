@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
     private boolean black;
     private int crashes;
     private long crashAt;
+    private final Sight sight = new Sight((id, r) -> runOnUiThread(() -> js("window.nativeReply&&nativeReply(" + id + "," + r + ")")));
 
     /** Khi đang nghe nền, trang không được biết màn hình đã tắt, nếu không trình duyệt sẽ cho nó ngủ. */
     private final class Web extends WebView {
@@ -167,6 +168,7 @@ public class MainActivity extends Activity {
         listening = false;
         ListenService.stop(this);
         if (tts != null) tts.shutdown();
+        sight.close();
         if (web != null) { root.removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -416,6 +418,15 @@ public class MainActivity extends Activity {
                 catch (ActivityNotFoundException e) { saveText = null; toast("This phone cannot save files."); }
             });
         }
+
+        // Dịch trực tiếp qua camera (web/live.js); câu trả lời về qua nativeReply.
+        @JavascriptInterface public void ocr(int id, String jpeg, String script) { sight.ocr(id, jpeg, script); }
+
+        @JavascriptInterface public void translate(int id, String list, String from, String to, String before) { sight.translate(id, list, from, to, before); }
+
+        @JavascriptInterface public void packs(int id) { sight.packs(id); }
+
+        @JavascriptInterface public void pack(int id, String lang) { sight.pack(id, lang); }
 
         /** Tìm ứng dụng đã cài theo tên hiện trên màn hình; trả về {"name","id"} hoặc chuỗi rỗng. */
         @JavascriptInterface public String find(String name) {

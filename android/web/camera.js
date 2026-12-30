@@ -1,14 +1,15 @@
 /* ---------- dịch qua camera ---------- */
 // Chụp hoặc chọn ảnh rồi gửi một lần cho Gemini; Gemini trả về từng khối chữ, bản dịch và vị trí, trang tự vẽ bản dịch đè lên.
-// "Live": chờ máy đứng yên mới gửi, lia đi chỗ khác thì xóa. Không gửi liên tục, để khỏi hết hạn mức khóa.
-const S={stream:null,opening:null,gen:0,photo:null,job:0,ac:null,auto:false,timer:0,seen:null,still:0,shown:null,last:0,sent:0,busy:false,qa:[],asking:null,rec:null};
+// "Live" không cần chụp: xem live.js.
+const S={stream:null,opening:null,gen:0,photo:null,job:0,ac:null,auto:cfg.live!==false,qa:[],asking:null,rec:null};
 const PIC_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-lite-latest'],LIVE_MODELS=['gemini-3.5-flash-lite','gemini-flash-lite-latest'];
-const LIVE_MAX=60,LIVE_GAP=3500,THUMB=24;
 const camTo=()=>LANG[cfg.camTo]||langOf('vi');
 const say=t=>{$('cSay').textContent=t||''};
 {const s=$('cTo'),group=(n,l)=>{const g=el('optgroup');g.label=n;for(const x of l)g.append(new Option(x.vn,x.code));s.append(g)};
   group('Common',LANGS.slice(0,COMMON));group('Other languages',LANGS.slice(COMMON).sort((a,b)=>a.vn.localeCompare(b.vn,'en')));
-  s.onchange=()=>{cfg.camTo=s.value;store.set('cfg',JSON.stringify(cfg));S.shown=null;if(S.photo)return camSend();S.job++;S.busy=false;wipeOver()}}
+  s.onchange=()=>{cfg.camTo=s.value;store.set('cfg',JSON.stringify(cfg));if(S.photo)return camSend();liveReset();packLook()}
+  const f=$('cFrom');f.append(new Option('Any language','auto'));for(const g of s.children)f.append(g.cloneNode(true));f.value=LANG[cfg.camFrom]?cfg.camFrom:'auto';
+  f.onchange=()=>{cfg.camFrom=f.value;store.set('cfg',JSON.stringify(cfg));if(S.photo)return camSend();liveReset();packLook()}}
 
 async function gem(model,body,signal){
   for(const think of [true,false]){
@@ -67,14 +68,14 @@ function paintBlocks(g,src,blocks,W,H){
 /* camera */
 function camPaint(){
   const p=!!S.photo,live=!!S.stream;$('cam').classList.toggle('photo',p);if(!p){$('cam').classList.remove('big');$('cBig').setAttribute('aria-pressed',false)}
-  $('cVid').hidden=p||!live;$('cPic').hidden=!p;$('cOver').hidden=p||!live;$('cIntro').hidden=p||live;$('cBar').hidden=p;$('cActs').hidden=$('cOut').hidden=$('cAsk').hidden=!p;$('cTo').value=camTo().code;
+  $('cVid').hidden=p||!live;$('cPic').hidden=!p;$('cOver').hidden=p||!live;$('cIntro').hidden=p||live;$('cBar').hidden=p;$('cActs').hidden=$('cOut').hidden=$('cAsk').hidden=!p;$('cTo').value=camTo().code;$('cPack').hidden=p||!live||!L2.ask;
   $('cAuto').setAttribute('aria-pressed',S.auto);$('cShot').disabled=!live}
-function wipeOver(){const c=$('cOver');c.width=c.width}
-function camClose(){S.gen++;S.opening=null;clearInterval(S.timer);if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;$('cVid').srcObject=null;S.shown=S.seen=null;wipeOver();$('cTorch').setAttribute('aria-pressed',false)}
-function camQuit(){camClose();S.job++;if(S.ac)S.ac.abort();S.ac=null;S.busy=false;askStop(true);Voice.stop();say('')}
+function camClose(){S.gen++;S.opening=null;liveStop();if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;$('cVid').srcObject=null;$('cTorch').setAttribute('aria-pressed',false)}
+function camQuit(){camClose();S.job++;if(S.ac)S.ac.abort();S.ac=null;askStop(true);Voice.stop();say('')}
 const camWhy=e=>({NotAllowedError:'The phone has not allowed the camera. Open Android Settings, Apps, Talk & Translate, Permissions, and allow Camera.',NotFoundError:'No camera was found on this device. You can still choose a photo.',NotReadableError:'Another app is using the camera. Close it, then try again.'})[e.name]||'Could not open the camera: '+e.message;
+const OCR=!!(Native&&Native.ocr); // vỏ có bộ đọc chữ trên máy
 async function camOpen(){
-  if(!apiKey){openKey();return}
+  if(!apiKey&&!OCR){openKey();return}
   if(S.stream||S.opening)return;const my=++S.gen;S.opening=true;notice('');say('Opening the camera…');
   let st;
   try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
@@ -83,38 +84,15 @@ async function camOpen(){
   S.opening=null;S.stream=st;const v=$('cVid'),t=st.getVideoTracks()[0];v.srcObject=st;v.play().catch(()=>{});
   t.onended=()=>{if(S.stream===st){camClose();camPaint();say('');notice('The camera was closed by the phone. Open it again.')}};
   let caps={};try{caps=t.getCapabilities()}catch{}$('cTorch').hidden=!caps.torch;
-  note('camera open',v.videoWidth);store.set('cam','1');camPaint();say(S.auto?'Hold the phone still over the text.':'');
-  S.still=0;clearInterval(S.timer);S.timer=setInterval(camTick,250)}
-function camLive(){S.job++;if(S.ac)S.ac.abort();askStop(true);Voice.stop();S.photo=null;S.qa=[];S.busy=false;say('');camPaint();camOpen()}
+  note('camera open',v.videoWidth);store.set('cam','1');camPaint();say('');packLook();if(S.auto)liveGo()}
+function camLive(){S.job++;if(S.ac)S.ac.abort();askStop(true);Voice.stop();S.photo=null;S.qa=[];say('');camPaint();camOpen()}
 // Đúng phần hình người dùng nhìn thấy (video phủ kín khung nên bị xén hai bên).
 function grab(max){
   const v=$('cVid'),b=$('cStage').getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!b.width)return null;
   const k=Math.max(b.width/vw,b.height/vh),w=Math.min(vw,b.width/k),h=Math.min(vh,b.height/k),z=Math.min(1,max/Math.max(w,h)),c=el('canvas');c.width=Math.round(w*z);c.height=Math.round(h*z);
   c.getContext('2d').drawImage(v,(vw-w)/2,(vh-h)/2,w,h,0,0,c.width,c.height);return c}
-const tiny=el('canvas');tiny.width=tiny.height=THUMB;const tinyG=tiny.getContext('2d',{willReadFrequently:true});
-function thumb(){const v=$('cVid');if(!v.videoWidth)return null;tinyG.drawImage(v,0,0,THUMB,THUMB);const d=tinyG.getImageData(0,0,THUMB,THUMB).data,o=new Float32Array(THUMB*THUMB);let m=0;for(let i=0;i<o.length;i++)m+=o[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;m/=o.length;for(let i=0;i<o.length;i++)o[i]-=m;return o} // trừ độ sáng chung, để máy tự chỉnh sáng không bị coi là đã lia
-const far=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
-function camTick(){
-  if(!S.auto||!S.stream||S.photo)return;const t=thumb();if(!t)return;
-  const move=S.seen?far(t,S.seen):99;S.seen=t;S.still=move<5?S.still+1:0;
-  if(S.shown&&far(t,S.shown)>13){S.shown=null;wipeOver();say('Hold the phone still over the text.')}
-  if(S.shown||S.busy||S.still<2||performance.now()-S.last<LIVE_GAP)return;
-  camLook(t)}
-async function camLook(t){
-  if(S.sent>=LIVE_MAX){camAuto(false);notice('Live turned itself off after '+LIVE_MAX+' pictures, to save your Google quota. Tap Live to go on.');return}
-  const c=grab(1100);if(!c)return;const my=++S.job;S.busy=true;S.sent++;S.last=performance.now();say('Translating…');
-  try{const r=await readPic(jpeg(c,.75),LIVE_MODELS,AbortSignal.timeout(20000));
-    if(my!==S.job)return;const now=thumb();
-    if(!S.auto||!S.stream)return;
-    if(!now||far(now,t)>13){say('Hold the phone still over the text.');return} // đã lia đi chỗ khác trong lúc chờ
-    S.shown=t;wipeOver();if(!r.length){say('No readable text here. Move closer or change the angle.');return}
-    const o=$('cOver'),k=devicePixelRatio||1;o.width=o.clientWidth*k;o.height=o.clientHeight*k;await document.fonts.ready;paintBlocks(o.getContext('2d'),c,r,o.width,o.height);say('')}
-  catch(e){if(my!==S.job)return;camAuto(false);notice(camErr(e)+' Live is off.')}
-  finally{if(my===S.job){S.busy=false;S.last=performance.now()}}}
-function camAuto(on){S.auto=on;S.sent=0;S.shown=null;S.still=0;if(!on){S.job++;S.busy=false}wipeOver();say(on&&S.stream?'Hold the phone still over the text.':'');camPaint();if(on&&!S.stream)camOpen()}
-
 /* ảnh đã chụp hoặc chọn */
-function camShow(c){S.job++;S.busy=false;if(S.ac)S.ac.abort();askStop(true);Voice.stop();S.photo={src:c,data:jpeg(c,.86),blocks:null};S.qa=[];camClose();camPaint();$('cam').classList.add('photo');camDraw();camSend()}
+function camShow(c){S.job++;if(S.ac)S.ac.abort();askStop(true);Voice.stop();S.photo={src:c,data:jpeg(c,.86),blocks:null};S.qa=[];camClose();camPaint();$('cam').classList.add('photo');camDraw();camSend()}
 function camDraw(){const p=S.photo,c=$('cPic');if(!p)return;c.width=p.src.width;c.height=p.src.height;const g=c.getContext('2d');g.drawImage(p.src,0,0);if(p.blocks&&$('cOrig').getAttribute('aria-pressed')!=='true')paintBlocks(g,p.src,p.blocks,c.width,c.height)}
 async function camSend(){
   const p=S.photo;if(!p)return;if(!apiKey){openKey();return}
@@ -164,8 +142,7 @@ function askStop(drop){
   camAsk('',b64(wav(r.pcm)))}
 
 $('cOpen').onclick=camOpen;$('cBack').onclick=camLive;
-$('cShot').onclick=()=>{const c=grab(1920);if(!c)return;camShow(c)};
-$('cAuto').onclick=()=>camAuto(!S.auto);
+$('cShot').onclick=()=>{if(!apiKey){openKey();return}const c=grab(1920);if(!c)return;camShow(c)};
 $('cTorch').onclick=async()=>{const b=$('cTorch'),on=b.getAttribute('aria-pressed')!=='true';try{await S.stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});b.setAttribute('aria-pressed',on)}catch{notice('The light could not be turned on.')}};
 $('cPick').onclick=()=>{if(!apiKey){openKey();return}$('cFile').click()};
 $('cFile').onchange=async()=>{const f=$('cFile').files[0];$('cFile').value='';if(!f)return;
@@ -176,6 +153,6 @@ $('cOrig').onclick=()=>{const b=$('cOrig');b.setAttribute('aria-pressed',b.getAt
 $('cBig').onclick=()=>{const on=$('cam').classList.toggle('big');$('cBig').setAttribute('aria-pressed',on)};
 $('cAskT').onsubmit=e=>{e.preventDefault();const q=$('cQ').value.trim();if(!q||S.asking)return;$('cQ').value='';$('cQ').blur();camAsk(q)};
 {const b=$('cMic');b.onpointerdown=e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch{}askRec()};b.onpointerup=()=>askStop();b.onpointercancel=()=>askStop(true);b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0)S.rec?askStop():askRec()}}
-document.addEventListener('visibilitychange',()=>{if(mode!=='S')return;if(document.hidden){camClose();if(S.rec)askStop(true);Voice.stop();camPaint();say(S.photo&&!S.photo.blocks&&S.ac&&!S.photo.failed?'Translating the photo…':'')}else if(!S.photo&&store.get('cam')&&apiKey)camOpen()});
+document.addEventListener('visibilitychange',()=>{if(mode!=='S')return;if(document.hidden){camClose();if(S.rec)askStop(true);Voice.stop();camPaint();say(S.photo&&!S.photo.blocks&&S.ac&&!S.photo.failed?'Translating the photo…':'')}else if(!S.photo&&store.get('cam')&&(apiKey||OCR))camOpen()});
 addEventListener('pagehide',camQuit);
 const camText=()=>!S.photo?[]:[...(S.photo.blocks||[]).map(b=>b.text+'\r\n→ '+b.dst),...S.qa.filter(x=>x.a).map(x=>'You: '+x.q+'\r\nAI: '+x.a)];

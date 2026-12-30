@@ -7,7 +7,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(site,q.url==='/'?'index.ht
 const VI={"TODAY'S MENU":'THỰC ĐƠN HÔM NAY','Grilled salmon  $18':'Cá hồi nướng  $18','Beef noodle soup  $12':'Phở bò  $12','Fried rice with egg  $9':'Cơm chiên trứng  $9','Contains nuts and milk.':'Có chứa các loại hạt và sữa.','Ask staff about allergies.':'Hãy hỏi nhân viên nếu bạn bị dị ứng.',WARNING:'CẢNH BÁO','Wet floor':'Sàn ướt','Do not run':'Không được chạy'};
 const init=({boxes,VI})=>{
   window.__n=[];window.__g=[];window.__cfg={};
-  window.AndroidApp=new Proxy({},{get:(_,k)=>(...a)=>{__n.push([k,...a]);return {paste:'AIza'+'Sy1_-'.repeat(7),copy:true,find:a[0]==='Shopee'?'{"name":"Shopee","id":"com.shopee.vn"}':''}[k]}});
+  if(!localStorage.getItem('nvd.cfg'))localStorage.setItem('nvd.cfg',JSON.stringify({live:false}));
+  window.AndroidApp=new Proxy({},{get:(_,k)=>['ocr','pack','packs','translate'].includes(k)?undefined:(...a)=>{__n.push([k,...a]);return {paste:'AIza'+'Sy1_-'.repeat(7),copy:true,find:a[0]==='Shopee'?'{"name":"Shopee","id":"com.shopee.vn"}':''}[k]}});
   const F=window.fetch;window.fetch=async(u,o)=>{if(!String(u).includes('generateContent'))return F(u,o);
     const b=JSON.parse(o.body),model=/models\/([^:]+)/.exec(u)[1];__g.push({model,b,key:o.headers['x-goog-api-key']});await new Promise((r,j)=>{setTimeout(r,__cfg.lag||300);o.signal.addEventListener('abort',()=>j(o.signal.reason))});
     if(__cfg.net)throw new TypeError('x');const st=__cfg.status&&__cfg.status[model];if(st)return new Response(JSON.stringify({error:{message:__cfg.msg||'nope'}}),{status:st});
@@ -56,10 +57,10 @@ await ev(p,()=>{__cfg={lag:1500}});await p.setInputFiles('#cFile',work+'/menu.jp
 await p.close()};
 const rest=async()=>{
 // Live: đứng yên thì dịch một lần, đổi cảnh thì xóa và dịch lại
-let p=await mk();await p.click('#tS');await p.click('#cOpen');await W(p,600);await p.click('#cAuto');const log=[];let s1=false,over=false;
-for(let i=0;i<100&&!(over&&log.at(-1)&&log.at(-1).n>1);i++){await W(p,250);const x=await ev(p,()=>({n:__g.length,shown:!!S.shown,ink:(()=>{const c=$('cOver');if(!c.width)return false;return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v)})()}));log.push(x);if(x.ink&&!over){over=true;await shot(p,'8-live')}}
+let p=await mk();await p.click('#tS');await p.click('#cOpen');await W(p,600);const l0=await ev(p,()=>S.auto);await p.click('#cAuto');ok(!l0&&await ev(p,()=>S.auto&&JSON.parse(localStorage.getItem('nvd.cfg')).live===true),'Live switch is remembered');const log=[];let s1=false,over=false;
+for(let i=0;i<100&&!(over&&log.at(-1)&&log.at(-1).n>1);i++){await W(p,250);const x=await ev(p,()=>({n:__g.length,ink:(()=>{const c=$('cOver');if(!c.width)return false;if(c.style.opacity==='0')return false;return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v)})()}));log.push(x);if(x.ink&&!over){over=true;await shot(p,'8-live')}}
 const calls=log.at(-1).n;ok(over,'live draws over the camera');ok(calls===2,'live sends only on a new still scene: '+calls+' for 2 scenes');ok(log.some((x,i)=>i&&log[i-1].ink&&!x.ink),'overlay cleared when the scene changes');ok((await ev(p,()=>__g.at(-1).model))==='gemini-3.5-flash-lite','live uses the light model');
-await ev(p,()=>{__cfg={status:{'gemini-3.5-flash-lite':429,'gemini-flash-lite-latest':429}};S.shown=null;S.last=0});await W(p,2000);ok(/Live is off/.test(await T(p,'#notice'))&&!await ev(p,()=>S.auto),'live stops on quota');
+await ev(p,()=>{__cfg={status:{'gemini-3.5-flash-lite':429,'gemini-flash-lite-latest':429}};L2.picSeen=null;L2.picAt=0;const n=__g.length;window.__n0=n});for(let i=0;i<32&&!/used up/.test(await T(p,'#notice'));i++)await W(p,250);await W(p,1500);ok(/used up/.test(await T(p,'#notice'))&&await ev(p,()=>S.auto&&__g.length-__n0)<=2,'live pauses on quota and stays on '+await ev(p,()=>__g.length-__n0));await ev(p,()=>{__cfg={}});
 await p.click('#tT');ok(await ev(p,()=>!S.stream),'camera closed when leaving the tab');
 // Nghe liên tục: báo cho dịch vụ nền
 await p.click('#tL');await p.click('#bVi');await W(p,900);ok(await ev(p,()=>L.on&&__n.some(x=>x[0]==='listen'&&x[1]===true)),'service starts with live listen');await W(p,2200);ok(await ev(p,()=>__n.some(x=>x[0]==='awake'&&x[1]===true)),'screen kept on');await ev(p,()=>nativeStop());ok(await ev(p,()=>!L.on&&__n.filter(x=>x[0]==='listen').at(-1)[1]===false),'service stops');

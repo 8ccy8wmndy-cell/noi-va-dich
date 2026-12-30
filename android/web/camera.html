@@ -1,9 +1,10 @@
   <section id="cam" hidden>
-    <div id="cTop"><label for="cTo">Translate into</label><select id="cTo"></select></div>
+    <div id="cTop"><select id="cFrom" aria-label="Language on the sign"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg><select id="cTo" aria-label="Translate into"></select></div>
     <div id="cStage">
       <video id="cVid" playsinline muted hidden></video><canvas id="cPic" role="img" aria-label="Photo with the translation drawn over the original text" hidden></canvas><canvas id="cOver" aria-hidden="true" hidden></canvas>
-      <div id="cIntro"><strong>Point the camera at a sign, a menu or a page.</strong><p>The translation is drawn over the original text. You can hear it read aloud and ask questions about the photo.</p><p>Photos are sent to Google to be translated. With a free key, Google may use them to improve its products and people may review them, so do not photograph ID papers, bank cards or private documents.</p><button type="button" id="cOpen">Open the camera</button></div>
-      <p id="cSay" role="status"></p>
+      <div id="cIntro"><strong>Point the camera at a sign, a menu or a page.</strong><p>The translation appears right over the text as you move the phone. Take a photo to hear it read aloud or ask about it.</p><p>Photos you take, and text or pictures the camera sees while you hold still in Live, are sent to Google. With a free key, Google may use them to improve its products and people may review them, so keep ID papers, bank cards and private documents out of view.</p><button type="button" id="cOpen">Open the camera</button></div>
+      <p id="cSay" role="status"></p><p id="cBy" hidden>Translated on this phone by Google Translate</p>
+      <div id="cPack" hidden><p></p><button type="button">Download</button></div>
     </div>
     <div id="cBar">
       <div><button type="button" class="cb" id="cPick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>Photos</button></div>
