@@ -36,23 +36,10 @@ asub, ablock = (lambda *a: None,) * 2 if IOS else (sub, block)
 sub("script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-inline' blob:;")
 sub("img-src 'self' data:;", "img-src 'self' data: blob:;")
 sub('</style>\n</head>', part('camera.css') + part('look.css') + (part('ios.css') if IOS else '') + '</style>\n</head>')
-block('  <div class="tabs" role="tablist">', '  <div class="tools">', '')
-ICON = {
-    'T': '<path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-4"/>',
-    'L': '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.500" width="4.500" height="7" rx="2"/><rect x="17" y="13.500" width="4.500" height="7" rx="2"/>',
-    'S': '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.300"/>',
-    'C': '<path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900z"/><path d="M19 16v4m-2-2h4"/>'}
-tab = lambda k, name: f'<button role="tab" id="t{k}" aria-selected="{"true" if k == "T" else "false"}"><i><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg></i>{name}</button>'
-sub('</main>\n', '</main>\n<nav class="tabs" role="tablist">' + tab('T', 'Interpret') + tab('L', 'Live listen') + tab('S', 'Camera') + tab('C', 'Chat') + '</nav>\n')
-
-# --- hoa sen ở màn hình đầu, nút đổi chiều ---
-petal = lambda a, fill, k=1: f'<path fill="{fill}" transform="rotate({a}) scale({k})" d="M0 0C-19-20-17-50 0-68C17-50 19-20 0 0Z"/>'
-lotus = '<svg class="lotus" viewBox="-80 -74 160 96" aria-hidden="true"><ellipse cy="9" rx="66" ry="11" fill="var(--en)" opacity=".9"/><g>' + ''.join(petal(a, 'color-mix(in srgb,var(--vi) 32%,var(--pond))', 1) for a in (-74, 74, -50, 50)) + ''.join(petal(a, 'color-mix(in srgb,var(--vi) 58%,var(--pond))', .98) for a in (-27, 27)) + petal(0, 'var(--vi)', 1) + '</g><circle cy="-3" r="6" fill="var(--gold)"/></svg>'
-sub('<div class="v"><div class="forT"><strong>', '<div class="v">' + lotus + '<div class="forT"><strong>')
-sub('</select><select id="sB"', '</select><button type="button" id="bSwap" aria-label="Swap the two languages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button><select id="sB"')
-sub("langSet();\nconst T={", "langSet();\n$('bSwap').onclick=()=>{const s=$('sA');s.value=cfg.b;s.onchange()};\nconst T={")
+CAM = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.300"/>'
+sub('  <button role="tab" id="tC"', '  <button role="tab" id="tS" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + CAM + '</svg></i>Camera</button>\n  <button role="tab" id="tC"')
 sub('  <div class="dock">', part('camera.html') + '  <div class="dock">')
-sub("const VER='1.9.3';", "const VER='1.1.0';")
+sub("const VER='1.9.4';", "const VER='1.1.0';")
 sub("'use strict';\n", "'use strict';\n" + (part('shim-ios.js') if IOS else '') + part('shim.js'))
 sub("loud:/iP(hone|ad|od)/.test(navigator.userAgent)", 'loud:true')
 sub("addModule('cap.js').catch(e=>", "addModule('cap.js').catch(()=>fetchCap()).catch(e=>")
