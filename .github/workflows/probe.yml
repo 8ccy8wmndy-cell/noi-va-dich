@@ -1,9 +1,0 @@
-name: probe
-on: { push: { branches: [claude/project-thread-evhd7m], paths: ['.github/workflows/probe.yml'] } }
-permissions: {}
-jobs:
-  p:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-26, macos-26-intel, macos-14] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 3
-    steps: [{ run: 'uname -a; sw_vers; xcodebuild -version || true' }]
