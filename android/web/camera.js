@@ -5,7 +5,7 @@ const S={stream:null,opening:null,gen:0,photo:null,job:0,ac:null,auto:cfg.live!=
 const PIC_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-lite-latest'],LIVE_MODELS=['gemini-3.5-flash-lite','gemini-flash-lite-latest'];
 const camTo=()=>LANG[cfg.camTo]||langOf('vi');
 const say=t=>{$('cSay').textContent=t||''};
-{const s=$('cTo'),group=(n,l)=>{const g=el('optgroup');g.label=n;for(const x of l)g.append(new Option(x.vn,x.code));s.append(g)};
+{const s=$('cTo'),group=(n,l)=>{const g=el('optgroup');g.label=n;for(const x of l)g.append(new Option(x.vn.replace(', chữ',''),x.code));s.append(g)};
   group('Common',LANGS.slice(0,COMMON));group('Other languages',LANGS.slice(COMMON).sort((a,b)=>a.vn.localeCompare(b.vn,'en')));
   s.onchange=()=>{cfg.camTo=s.value;store.set('cfg',JSON.stringify(cfg));if(S.photo)return camSend();liveReset();packLook()}
   const f=$('cFrom');f.append(new Option('Any language','auto'));for(const g of s.children)f.append(g.cloneNode(true));f.value=LANG[cfg.camFrom]?cfg.camFrom:'auto';
@@ -72,7 +72,7 @@ function camPaint(){
   $('cAuto').setAttribute('aria-pressed',S.auto);$('cShot').disabled=!live}
 function camClose(){S.gen++;S.opening=null;liveStop();if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;$('cVid').srcObject=null;$('cTorch').setAttribute('aria-pressed',false)}
 function camQuit(){camClose();S.job++;if(S.ac)S.ac.abort();S.ac=null;askStop(true);Voice.stop();say('')}
-const camWhy=e=>({NotAllowedError:'The phone has not allowed the camera. Open Android Settings, Apps, Talk & Translate, Permissions, and allow Camera.',NotFoundError:'No camera was found on this device. You can still choose a photo.',NotReadableError:'Another app is using the camera. Close it, then try again.'})[e.name]||'Could not open the camera: '+e.message;
+const camWhy=e=>!navigator.mediaDevices?'This browser cannot open the camera. Open this address in Safari. You can still choose a photo.':({NotAllowedError:'The iPhone has not allowed the camera. Reload the page and choose Allow. If you are not asked, open iPhone Settings, go to Safari, then Camera, and choose Ask or Allow.',NotFoundError:'No camera was found on this device. You can still choose a photo.',NotReadableError:'Another app is using the camera. Close it, then try again.'})[e.name]||'Could not open the camera: '+e.message;
 const OCR=!!(Native&&Native.ocr); // vỏ có bộ đọc chữ trên máy
 async function camOpen(){
   if(!apiKey&&!OCR){openKey();return}
@@ -102,7 +102,7 @@ async function camSend(){
   finally{clearTimeout(t);if(my===S.job)camList()}}
 function reader(b,text,lang){const span=b.querySelector('span')||b,old=span.textContent;if(b.dataset.on){Voice.stop();return}
   b.dataset.on='1';span.textContent='Stop';speaker.stop();
-  Voice.say(text,lang,w=>{delete b.dataset.on;span.textContent=old;if(w==='none')notice('This phone has no voice for '+(LANG[lang]?LANG[lang].tieng:'this language')+'. Add one in Android Settings, under Text-to-speech.');else if(w==='error')notice('The phone could not read this aloud. Try again.')})}
+  Voice.say(text,lang,w=>{delete b.dataset.on;span.textContent=old;if(w==='none')notice('This phone has no voice for '+(LANG[lang]?LANG[lang].tieng:'this language')+'. Add one in iPhone Settings, Accessibility, Read & Speak, Voices.');else if(w==='error')notice('The phone could not read this aloud. Try again.')})}
 function camList(){
   const p=S.photo,o=$('cOut');o.replaceChildren();if(!p)return;$('cRead2').disabled=!(p.blocks&&p.blocks.length);
   if(p.blocks)for(const b of p.blocks){const d=el('div','cl'),t=el('p','d',b.dst);t.lang=p.lang;t.dir='auto';const s=el('p','o',b.text);s.dir='auto';d.append(t);if(b.text!==b.dst)d.append(s);o.append(d)}
@@ -132,7 +132,7 @@ async function camAsk(q,sound){
 /* nhấn giữ để hỏi bằng giọng */
 async function askRec(){
   if(S.rec||S.asking||!S.photo)return;if(!apiKey){openKey();return}
-  const r=S.rec={pcm:[],peak:0,on:true};Voice.stop();notice('');$('cMic').classList.add('on');say('Opening the microphone…');
+  const r=S.rec={pcm:[],peak:0,on:true};Voice.stop();Voice.ready();notice('');$('cMic').classList.add('on');say('Opening the microphone…');
   try{await mic.open()}catch(e){if(S.rec===r){askStop(true);if(e.name!=='Cancelled')notice(micError(e))}return}
   if(S.rec!==r)return;say('Ask now, then let go.');mic.onChunk=(b,v)=>{r.peak=Math.max(r.peak,v);r.pcm.push(b);if(r.pcm.length>1500)askStop()}} // tối đa 60 giây
 function askStop(drop){
@@ -153,6 +153,6 @@ $('cOrig').onclick=()=>{const b=$('cOrig');b.setAttribute('aria-pressed',b.getAt
 $('cBig').onclick=()=>{const on=$('cam').classList.toggle('big');$('cBig').setAttribute('aria-pressed',on)};
 $('cAskT').onsubmit=e=>{e.preventDefault();const q=$('cQ').value.trim();if(!q||S.asking)return;$('cQ').value='';$('cQ').blur();camAsk(q)};
 {const b=$('cMic');b.onpointerdown=e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch{}askRec()};b.onpointerup=()=>askStop();b.onpointercancel=()=>askStop(true);b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0)S.rec?askStop():askRec()}}
-document.addEventListener('visibilitychange',()=>{if(mode!=='S')return;if(document.hidden){camClose();if(S.rec)askStop(true);Voice.stop();camPaint();say(S.photo&&!S.photo.blocks&&S.ac&&!S.photo.failed?'Translating the photo…':'')}else if(!S.photo&&store.get('cam')&&(apiKey||OCR))camOpen()});
+document.addEventListener('visibilitychange',()=>{if(mode!=='S')return;if(document.hidden){camClose();if(S.rec)askStop(true);Voice.stop();camPaint();say(S.photo&&!S.photo.blocks&&S.ac&&!S.photo.failed?'Translating the photo…':'')}else if(!S.photo&&store.get('cam')&&(apiKey||OCR)&&(Native||!APP))camOpen()});
 addEventListener('pagehide',camQuit);
 const camText=()=>!S.photo?[]:[...(S.photo.blocks||[]).map(b=>b.text+'\r\n→ '+b.dst),...S.qa.filter(x=>x.a).map(x=>'You: '+x.q+'\r\nAI: '+x.a)];

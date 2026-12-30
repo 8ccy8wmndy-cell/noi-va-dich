@@ -1,0 +1,67 @@
+aria-label="Language on the sign"⇒aria-label="Tiếng trên biển hoặc giấy"
+aria-label="Translate into"⇒aria-label="Dịch sang tiếng"
+aria-label="Photo with the translation drawn over the original text"⇒aria-label="Ảnh có bản dịch vẽ đè lên chữ gốc"
+Point the camera at a sign, a menu or a page.⇒Hướng camera vào biển hiệu, thực đơn hoặc trang giấy.
+Hold the phone still for a moment and the translation appears right over the text. Take a photo to hear it read aloud or ask about it.⇒Giữ yên máy một chút, bản dịch sẽ hiện ngay trên chữ. Chụp ảnh nếu bạn muốn nghe đọc to hoặc hỏi thêm.
+Photos you take, and pictures the camera sees while you hold still in Live, are sent to Google. With a free key, Google may use and review them, so keep ID papers, bank cards and private documents out of view.⇒Ảnh chụp và hình camera thấy khi bạn giữ yên được gửi tới Google. Với khóa miễn phí, Google có thể dùng và xem lại chúng, nên đừng quay giấy tờ tùy thân, thẻ ngân hàng hay tài liệu riêng.
+>Open the camera<⇒>Mở camera<
+>Translated on this phone by Google Translate<⇒>Google Dịch dịch ngay trên máy<
+>Download<⇒>Tải về<
+</svg>Photos<⇒</svg>Chọn ảnh<
+aria-label="Take a photo and translate it"⇒aria-label="Chụp ảnh và dịch"
+</svg>Light<⇒</svg>Đèn<
+</svg>Live<⇒</svg>Trực tiếp<
+</svg>New photo<⇒</svg>Ảnh mới<
+<span>Read aloud<⇒<span>Đọc to<
+</svg>Original<⇒</svg>Bản gốc<
+</svg>Full size<⇒</svg>Phóng to<
+aria-label="Ask about this photo" placeholder="Ask about this photo"⇒aria-label="Hỏi về ảnh này" placeholder="Hỏi về ảnh này"
+<button>Ask<⇒<button>Hỏi<
+aria-label="Hold and ask about this photo"⇒aria-label="Nhấn giữ và hỏi về ảnh này"
+'Common'⇒'Thường dùng'
+'Other languages'⇒'Tiếng khác'
+localeCompare(b.vn,'en')⇒localeCompare(b.vn,'vi')
+'Any language'⇒'Tự nhận tiếng'
+There is too much text in this picture. Move closer and take one part at a time.⇒Ảnh có quá nhiều chữ. Bạn lại gần hơn và chụp từng phần.
+Google would not read this picture. Try another photo.⇒Google không đọc ảnh này. Bạn thử ảnh khác.
+The answer from Google was not complete. Try again.⇒Google trả lời chưa trọn. Bạn thử lại.
+Google took too long to answer. Try again.⇒Google trả lời quá lâu. Bạn thử lại.
+The API key has used up its photo requests for now. Wait a while and try again.⇒Khóa API đã hết lượt dịch ảnh lúc này. Bạn đợi một lúc rồi thử lại.
+Google did not accept the API key for photos. Check the key in Settings.⇒Google không nhận khóa API để dịch ảnh. Bạn kiểm tra khóa trong Cài đặt.
+Google is busy right now. Try again in a moment.⇒Google đang bận. Bạn thử lại sau ít phút.
+'Google refused this photo (code '⇒'Google từ chối ảnh này (mã '
+Could not connect to Google. Check your network and try again.⇒Không kết nối được tới Google. Bạn kiểm tra mạng rồi thử lại.
+You are offline. Connect to the internet and try again.⇒Máy đang không có mạng. Bạn kết nối mạng rồi thử lại.
+'Stop'⇒'Dừng'
+'This phone has no voice for '⇒'Máy chưa có giọng đọc '
+'this language'⇒'tiếng này'
+. Add one in iPhone Settings, Accessibility, Read & Speak, Voices.⇒. Bạn thêm giọng trong Cài đặt của iPhone, Trợ năng, phần đọc nội dung, Giọng nói.
+The phone could not read this aloud. Try again.⇒Máy không đọc to được đoạn này. Bạn thử lại.
+'Try again'⇒'Thử lại'
+'Read aloud'⇒'Đọc to'
+'You: '⇒'Bạn: '
+Looking at the photo…⇒Đang xem ảnh…
+Opening the microphone…⇒Đang mở micro…
+Ask now, then let go.⇒Bạn hỏi đi, xong thì thả tay.
+Hold the microphone button while you ask, then let go.⇒Bạn nhấn giữ nút micro trong lúc hỏi, xong thì thả tay.
+The microphone is silent. Check that nothing covers it, then try again.⇒Micro không có tiếng. Bạn xem có gì che micro không rồi thử lại.
+'(spoken question)'⇒'(câu hỏi bằng giọng nói)'
+Another app is using the camera. Close it, then try again.⇒Ứng dụng khác đang dùng camera. Bạn đóng ứng dụng đó rồi thử lại.
+'Could not open the camera: '⇒'Không mở được camera: '
+No answer came back.⇒Không nhận được câu trả lời.
+No camera was found on this device. You can still choose a photo.⇒Máy này không có camera. Bạn vẫn chọn ảnh có sẵn để dịch được.
+This browser cannot open the camera. Open this address in Safari. You can still choose a photo.⇒Trình duyệt này không mở được camera. Bạn mở địa chỉ này bằng Safari. Bạn vẫn chọn ảnh có sẵn để dịch được.
+The iPhone has not allowed the camera. Reload the page and choose Allow. If you are not asked, open iPhone Settings, go to Safari, then Camera, and choose Ask or Allow.⇒iPhone chưa cho phép dùng camera. Bạn tải lại trang rồi chọn Cho phép. Nếu máy không hỏi, mở Cài đặt của iPhone, vào Safari, chọn Camera rồi chọn Hỏi hoặc Cho phép.
+No readable text here. Move closer or change the angle.⇒Chưa đọc được chữ nào. Bạn lại gần hơn hoặc đổi góc.
+No readable text was found. You can still ask about the photo.⇒Không thấy chữ đọc được. Bạn vẫn hỏi về ảnh được.
+Opening the camera…⇒Đang mở camera…
+Point at some text.⇒Hướng camera vào chỗ có chữ.
+Hold the phone still over the text.⇒Giữ yên máy trước chỗ có chữ.
+The camera was closed by the phone. Open it again.⇒Máy đã đóng camera. Bạn mở lại nhé.
+The light could not be turned on.⇒Không bật được đèn.
+This language needs your Google key. Add it in Settings.⇒Tiếng này cần khóa Google của bạn. Bạn thêm khóa trong Cài đặt.
+This picture could not be opened. Choose a JPG or PNG photo.⇒Không mở được ảnh này. Bạn chọn ảnh JPG hoặc PNG.
+Translating the photo…⇒Đang dịch ảnh…
+'Live has sent '⇒'Chế độ Trực tiếp đã gửi '
+' pictures and stopped sending, to save your Google quota. Turn Live off and on to continue.'⇒' hình và tạm dừng để tiết kiệm lượt Google của bạn. Tắt rồi bật lại Trực tiếp để dịch tiếp.'
+'Translating…'⇒'Đang dịch…'
