@@ -1,0 +1,43 @@
+# Dựng bản iPhone (chưa ký) và thử trên iPhone giả lập. Người dùng tự ký bằng Apple ID của mình khi cài.
+name: ios
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/**', 'android/web/**', 'android/build_web.py', 'en/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { what: device, os: macos-15 }
+          - { what: simulator, os: macos-15-intel } # ML Kit chỉ có bản giả lập cho chip Intel
+    name: ${{ matrix.what }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: project
+        run: |
+          python3 android/build_web.py . ios/www ios
+          which xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          xcodebuild -version; cd ios && xcodegen -q && pod install --silent; grep -E '^  - (GoogleMLKit/|MLKit)' Podfile.lock
+      - name: build for iPhone
+        if: matrix.what == 'device'
+        run: |
+          cd ios; set -o pipefail
+          xcodebuild -workspace TalkTranslate.xcworkspace -scheme TalkTranslate -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E 'error|warning: .*App/' build.log | sort -u | head -40; tail -15 build.log; exit 1; }
+          grep -E 'ios/App/.*warning' build.log | sort -u | head; mkdir -p out/Payload; cp -R build/Build/Products/Release-iphoneos/TalkTranslate.app out/Payload/; cd out; du -sh Payload; lipo -info Payload/*.app/TalkTranslate; plutil -p Payload/*.app/Info.plist; ls Payload/*.app; zip -qry TalkTranslate.ipa Payload; rm -r Payload; ls -l
+      - name: build and test on the simulator
+        if: matrix.what == 'simulator'
+        run: |
+          cd ios; set -o pipefail
+          xcodebuild -workspace TalkTranslate.xcworkspace -scheme TalkTranslate -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E 'error' build.log | sort -u | head -40; tail -15 build.log; exit 1; }
+          test/run.sh build/Build/Products/Debug-iphonesimulator/TalkTranslate.app out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ios-${{ matrix.what }}', path: ios/out, retention-days: 14 }

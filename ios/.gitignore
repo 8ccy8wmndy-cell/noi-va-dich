@@ -1,0 +1,7 @@
+www/
+Pods/
+Podfile.lock
+*.xcodeproj
+*.xcworkspace
+App/Info.plist
+build/

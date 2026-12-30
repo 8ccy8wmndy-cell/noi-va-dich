@@ -1,0 +1,39 @@
+# Tệp dự án Xcode được tạo từ đây bằng xcodegen, nên không giữ .xcodeproj trong kho.
+name: TalkTranslate
+options:
+  bundleIdPrefix: io.github.noivadich
+  deploymentTarget: { iOS: "16.4" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  TalkTranslate:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - { path: www, type: folder, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.noivadich.talktranslate
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Talk & Translate-AI
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: Paper }
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: The microphone lets the app hear speech and translate it.
+        NSCameraUsageDescription: The camera lets the app read text around you and translate it.
+        NSPhotoLibraryAddUsageDescription: Lets you save a picture or text from the app.
+        ITSAppUsesNonExemptEncryption: false

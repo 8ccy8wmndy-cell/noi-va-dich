@@ -1,0 +1,3 @@
+/* iPhone phóng to trang khi chạm vào ô chữ nhỏ hơn 16px */
+input,select,textarea{font-size:max(16px,1em)}
+body{-webkit-touch-callout:none}

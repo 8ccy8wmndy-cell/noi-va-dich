@@ -1,8 +1,8 @@
-// Cầu nối giữa trang và ứng dụng Android. Không có window.AndroidApp (ví dụ khi thử trong trình duyệt) thì mọi thứ vẫn chạy, chỉ thiếu phần của máy.
+// Cầu nối giữa trang và vỏ ứng dụng (Android, hoặc iPhone qua shim-ios.js). Không có vỏ (ví dụ khi thử trong trình duyệt) thì mọi thứ vẫn chạy, chỉ thiếu phần của máy.
 const Native=window.AndroidApp||null;
 if(Native){
   const def=(k,v)=>Object.defineProperty(navigator,k,{configurable:true,value:v});
-  def('clipboard',{readText:async()=>{const t=Native.paste();if(!t)throw new DOMException('empty','NotAllowedError');return t},writeText:async t=>{if(!Native.copy(String(t)))throw new DOMException('copy','NotAllowedError')}});
+  def('clipboard',{readText:async()=>{const t=await Native.paste();if(!t)throw new DOMException('empty','NotAllowedError');return t},writeText:async t=>{if(!await Native.copy(String(t)))throw new DOMException('copy','NotAllowedError')}});
   def('share',async d=>{Native.share(String(d.text||''))});
   def('canShare',undefined);
   def('wakeLock',{request:async()=>{Native.awake(true);const l={onrelease:null,release:async()=>{Native.awake(false);if(l.onrelease)l.onrelease()}};return l}});
