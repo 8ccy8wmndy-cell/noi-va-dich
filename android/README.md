@@ -5,7 +5,7 @@
 - `web/`: phần thêm vào trang. `camera.*` là dịch qua camera, `look.css` là diện mạo, `apps.js` là cách mở ứng dụng khác, `shim.js` nối trang với máy.
 - `build_web.py`: ghép `en/index.html` với `web/`. Nếu bản web đổi làm một chỗ thay không còn khớp, lệnh dừng và nói rõ chỗ nào.
 - `app/`: vỏ Android (Java, không dùng thư viện ngoài). `MainActivity` chứa trang và các quyền; `ListenService` giữ micro khi khóa máy.
-- `test/`: `mkvid.py` tạo camera giả, `web.cjs` thử phần web trong Chromium.
+- `test/`: `mkvid.py` tạo camera giả, `web.cjs` thử phần web trong Chromium. `device.cjs` thử bản debug trên máy thật qua adb (micro, camera, khóa máy); chưa chạy được trọn bộ, vì máy giả lập không có tăng tốc phần cứng làm hỏng WebView kể cả với trang trống.
 
 Dựng: cần JDK 17 trở lên, Python 3, Gradle 8.13+ và Android SDK 36.
 

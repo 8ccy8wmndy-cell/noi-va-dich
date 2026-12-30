@@ -9,6 +9,7 @@ import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
@@ -72,6 +73,8 @@ public class MainActivity extends Activity {
     private Runnable ttsNext;
     private int ttsId;
     private boolean black;
+    private int crashes;
+    private long crashAt;
 
     /** Khi đang nghe nền, trang không được biết màn hình đã tắt, nếu không trình duyệt sẽ cho nó ngủ. */
     private final class Web extends WebView {
@@ -106,6 +109,7 @@ public class MainActivity extends Activity {
     }
 
     private void openWeb() {
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0); // chỉ bản dựng để thử
         web = new Web(this);
         web.setBackgroundColor(getColor(R.color.paper));
         WebSettings s = web.getSettings();
@@ -139,13 +143,14 @@ public class MainActivity extends Activity {
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         root.setBackgroundColor(black ? Color.BLACK : getColor(R.color.paper));
-        web.setBackgroundColor(getColor(R.color.paper));
+        if (web != null) web.setBackgroundColor(getColor(R.color.paper));
         bars();
     }
 
     private void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
 
     private void back() {
+        if (web == null) return;
         web.evaluateJavascript("window.nativeBack?nativeBack():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
 
@@ -198,6 +203,11 @@ public class MainActivity extends Activity {
             waiting.clear();
             root.removeView(web);
             web.destroy();
+            web = null;
+            long now = System.currentTimeMillis();
+            crashes = now - crashAt < 120000 ? crashes + 1 : 1;
+            crashAt = now;
+            if (crashes > 2) { toast("The app stopped working. Update Android System WebView in Google Play, then open it again."); finish(); return true; } // đừng dựng lại mãi
             openWeb();
             return true;
         }
