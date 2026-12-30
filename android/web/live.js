@@ -73,7 +73,7 @@ function livePaint(){
   const o=$('cOver'),k=devicePixelRatio||1,W=Math.round(o.clientWidth*k),H=Math.round(o.clientHeight*k);if(!W)return;if(o.width!==W||o.height!==H){o.width=W;o.height=H}
   const g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);let own=false,any=false;const rtl=/^(ar|fa|ur|sd|he)/.test(camTo().code),min=11*k;
   for(const i of L2.items){const m=i.pic?{dst:i.dst,by:2}:known(i.src);if(!m||!m.dst||plainT(m.dst)===plainT(i.src))continue;any=true;if(m.by===1)own=true;
-    const z=W/i.fw,w=i.w*z,h=i.h*z,one=i.n===1&&!i.pic,key=m.dst+'|'+Math.round(w/(10*k))+'|'+Math.round(h/(5*k));
+    const z=W/i.fw,w=i.w*z,h=i.h*z,one=i.n===1&&(!i.pic||h<min*2.4),key=m.dst+'|'+Math.round(w/(10*k))+'|'+Math.round(h/(5*k));
     if(i.fk!==key){ // giữ nguyên cỡ chữ khi khung chỉ rung nhẹ
       i.fk=key;const font=s=>{g.font='600 '+s+'px BVP, sans-serif'};
       if(one){let s=Math.max(min,h*.78);font(s);const need=g.measureText(m.dst).width;if(need>w)s=Math.max(min,s*.62,s*w/need);i.fs=s;i.fl=[m.dst];

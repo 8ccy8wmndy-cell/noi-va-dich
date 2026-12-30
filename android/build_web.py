@@ -35,35 +35,20 @@ asub, ablock = (lambda *a: None,) * 2 if IOS else (sub, block)
 # --- khung trang ---
 sub("script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-inline' blob:;")
 sub("img-src 'self' data:;", "img-src 'self' data: blob:;")
-sub('</style>\n</head>', part('camera.css') + part('look.css') + (part('ios.css') if IOS else '') + '</style>\n</head>')
-CAM = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.300"/>'
-sub('  <button role="tab" id="tC"', '  <button role="tab" id="tS" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + CAM + '</svg></i>Camera</button>\n  <button role="tab" id="tC"')
-sub('  <div class="dock">', part('camera.html') + '  <div class="dock">')
-sub("const VER='1.9.5';", "const VER='1.1.1';")
-sub("'use strict';\n", "'use strict';\n" + (part('shim-ios.js') if IOS else '') + part('shim.js'))
+sub('</style>\n</head>', (part('ios.css') if IOS else '') + '</style>\n</head>')
+sub("const VER='1.9.6';", "const VER='1.1.1';")
+sub("'use strict';\n", "'use strict';\n" + (part('shim-ios.js') if IOS else ''))
 sub("loud:/iP(hone|ad|od)/.test(navigator.userAgent)", 'loud:true')
 sub("addModule('cap.js').catch(e=>", "addModule('cap.js').catch(()=>fetchCap()).catch(e=>")
 sub("const audio={", "const fetchCap=()=>{const u=URL.createObjectURL(new Blob([CAP],{type:'text/javascript'}));return audio.get().audioWorklet.addModule(u).finally(()=>URL.revokeObjectURL(u))};\nconst CAP=" + repr((root / 'en' / 'cap.js').read_text('utf-8')) + ";\nconst audio={")
 
-# clear() xóa mọi canvas trên trang, kể cả ảnh vừa chụp: chừa các canvas của Camera ra.
-sub("for(const c of document.querySelectorAll('canvas'))c.width=c.width", "for(const c of document.querySelectorAll('canvas'))if(!c.closest('#cam'))c.width=c.width")
 
-# --- thẻ Camera là chế độ thứ tư, 'S' ---
-sub("tQuit();lStop();cStop();mic.rest();mic.source='mic';mode=m;", "tQuit();lStop();cStop();camQuit();S.photo=null;S.qa=[];mic.rest();mic.source='mic';mode=m;")
-sub("status('');paintMode()}\nfunction paintFace", "status('');paintMode();if(m==='S'&&store.get('cam')&&(apiKey||OCR))camOpen()}\nfunction paintFace")
-sub("[['tT','T'],['tL','L'],['tC','C']]", "[['tT','T'],['tL','L'],['tC','C'],['tS','S']]")
-sub("$('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C';", "$('cam').hidden=mode!=='S';document.querySelector('.dock').hidden=mode==='S';if(mode==='S')camPaint();$('logT').hidden=$('dockT').hidden=$('pickT').hidden=mode==='C'||mode==='S';")
-sub("const TABS=['T','L','C'];", "const TABS=['T','L','S','C'];")
-sub("ArrowLeft:2}[e.key]", "ArrowLeft:3}[e.key]")
-sub("(TABS.indexOf(k)+d)%3", "(TABS.indexOf(k)+d)%4")
-sub("const x=mode!=='C'?T.all.map(", "const x=mode==='S'?camText():mode!=='C'?T.all.map(")
-sub("download((mode!=='C'?'translation-':'chat-')", "download((mode==='S'?'photo-':mode!=='C'?'translation-':'chat-')")
-sub("$('bClear').onclick=()=>{\n", "$('bClear').onclick=()=>{\n  if(mode==='S'){if(S.photo)camLive();return}\n")
-sub("if(!f||mode==='C'||e.repeat", "if(!f||mode==='C'||mode==='S'||e.repeat")
-sub("function openSettings(){tQuit();", "function openSettings(){camQuit();if(mode==='S')camPaint();tQuit();")
-sub("function openKey(){tQuit();", "function openKey(){camQuit();if(mode==='S')camPaint();tQuit();")
-sub("$('dlg').addEventListener('close',()=>{", "for(const d of ['dlg','dKey'])$(d).addEventListener('close',()=>setTimeout(()=>{if(mode==='S'&&!document.querySelector('dialog[open]')&&(apiKey||OCR)&&!document.hidden){if(!S.photo){if(store.get('cam'))camOpen()}else if(!S.photo.blocks)camSend()}},0));\n$('dlg').addEventListener('close',()=>{")
-sub("/* ---------- điều khiển chung ---------- */", part('camera.js') + part('live.js') + (part('ios.js') if IOS else '') + "\n/* ---------- điều khiển chung ---------- */")
+# --- thẻ Camera đã có sẵn trong trang (add_camera.py); ở đây chỉ đổi lời cho ứng dụng ---
+sub('Hold the phone still for a moment and the translation appears right over the text. Take a photo', 'The translation appears right over the text as you move the phone. Take a photo')
+sub('Photos you take, and pictures the camera sees', 'Photos you take, and text or pictures the camera sees')
+sub('The iPhone has not allowed the camera. Reload the page and choose Allow. If you are not asked, open iPhone Settings, go to Safari, then Camera, and choose Ask or Allow.', 'The iPhone has not allowed the camera. Open iPhone Settings, choose Talk & Translate, and turn on Camera.' if IOS else 'The phone has not allowed the camera. Open Android Settings, Apps, Talk & Translate, Permissions, and allow Camera.')
+asub('Add one in iPhone Settings, Accessibility, Read & Speak, Voices.', 'Add one in Android Settings, under Text-to-speech.')
+sub("/* ---------- điều khiển chung ---------- */", (part('ios.js') if IOS else '') + "\n/* ---------- điều khiển chung ---------- */")
 
 # --- nghe tiếp khi khóa máy: dịch vụ chạy nền của Android ---
 asub("if(L.run!==run||!L.on)return;\n  status('Connecting…')", "if(L.run!==run||!L.on)return;\n  if(Native&&cfg.lock!==false)Native.listen(true);\n  status('Connecting…')")
@@ -134,8 +119,6 @@ if IOS:
     sub("The iPhone has not allowed the microphone. Reload the page and choose Allow. If you are not asked, open iPhone Settings, go to Safari, then Microphone, and choose Ask or Allow.", "The iPhone has not allowed the microphone. Open iPhone Settings, choose Talk & Translate, and turn on Microphone.")
     sub('Open this address in Safari, not inside Zalo, Facebook or another app.', 'Update iOS, then try again.')
     sub("(APP?', opened from the Home Screen':', opened in the browser')", "' for iPhone'")
-    sub('The phone has not allowed the camera. Open Android Settings, Apps, Talk & Translate, Permissions, and allow Camera.', 'The iPhone has not allowed the camera. Open iPhone Settings, choose Talk & Translate, and turn on Camera.')
-    s = s.replace('Add one in Android Settings, under Text-to-speech.', 'Add one in iPhone Settings, Accessibility, Read & Speak, Voices.')
 
 # --- tên ứng dụng ---
 s = s.replace('Talk & Translate', 'Talk & Translate-AI')
