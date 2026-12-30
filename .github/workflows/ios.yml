@@ -3,7 +3,7 @@ name: ios
 on:
   push:
     branches: ['claude/**']
-    paths: ['ios/**', 'android/web/**', 'android/build_web.py', 'en/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'android/web/**', 'android/build_web.py', 'en/**', '.github/workflows/ios.yml', '!**/*.md']
   workflow_dispatch:
 permissions:
   contents: read
