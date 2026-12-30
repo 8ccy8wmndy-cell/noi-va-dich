@@ -10,16 +10,8 @@ permissions:
 concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   ios:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Máy Mac miễn phí hay thiếu, nên xin nhiều loại; ML Kit chỉ có bản giả lập cho chip Intel.
-          - { what: device, os: macos-26 }
-          - { what: simulator, os: macos-15-intel }
-          - { what: simulator, os: macos-26-intel }
-    name: ${{ matrix.what }} ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    # Máy Mac chip Intel: ML Kit chỉ có bản giả lập cho chip này, và loại máy này ít phải chờ.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -34,11 +26,10 @@ jobs:
           xcodebuild -workspace TalkTranslate.xcworkspace -scheme TalkTranslate -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E 'error|warning: .*App/' build.log | sort -u | head -40; tail -15 build.log; exit 1; }
           grep -E 'ios/App/.*warning' build.log | sort -u | head; mkdir -p out/Payload; cp -R build/Build/Products/Release-iphoneos/TalkTranslate.app out/Payload/; cd out; du -sh Payload; lipo -info Payload/*.app/TalkTranslate; plutil -p Payload/*.app/Info.plist; ls Payload/*.app; zip -qry TalkTranslate.ipa Payload; rm -r Payload; ls -l
       - name: build and test on the simulator
-        if: matrix.what == 'simulator'
         run: |
           cd ios; set -o pipefail
           xcodebuild -workspace TalkTranslate.xcworkspace -scheme TalkTranslate -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E 'error' build.log | sort -u | head -40; tail -15 build.log; exit 1; }
           mv out/*.ipa . ; r=0; test/run.sh build/Build/Products/Debug-iphonesimulator/TalkTranslate.app out || r=$?; mv *.ipa out/; exit $r
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'ios-${{ matrix.os }}', path: ios/out, retention-days: 14 }
+        with: { name: ios, path: ios/out, retention-days: 14 }
